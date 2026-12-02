@@ -52,8 +52,8 @@ const LOGO_INK_WIDTH = LOGO_INK_WIDTH_UNITS * LOGO_SCALE;
 const LOGO_X = (WIDTH - LOGO_INK_WIDTH) / 2;
 const LOGO_Y = 196;
 
-const TAGLINE_BASELINE = 430;
-const TAGLINE_SIZE = 46;
+const TAGLINE_BASELINE = 440;
+const TAGLINE_SIZE = 56;
 
 type SvgOgProps = {
   /** The line under the logo. */
@@ -71,7 +71,7 @@ type SvgOgProps = {
 };
 
 export function SvgOg({
-  tagline = 'Agent Workers for Data Analysis',
+  tagline = 'Always-on AI Agents',
   palette: paletteProp,
   variant,
   colorMode: colorModeProp,

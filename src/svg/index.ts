@@ -14,6 +14,7 @@ export {
 
 export { SvgJupyterEmbed } from './SvgJupyterEmbed';
 export { SvgAgentRuntimes } from './SvgAgentRuntimes';
+export { SvgSessions } from './SvgSessions';
 export { SvgVSCodeExtension } from './SvgVSCodeExtension';
 export { SvgBlogHero } from './SvgBlogHero';
 export { SvgPricingHero } from './SvgPricingHero';

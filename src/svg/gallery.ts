@@ -7,6 +7,7 @@
 export const DATALAYER_SVG_GALLERY = [
   'SvgJupyterEmbed',
   'SvgAgentRuntimes',
+  'SvgSessions',
   'SvgVSCodeExtension',
   'SvgBlogHero',
   'SvgPricingHero',

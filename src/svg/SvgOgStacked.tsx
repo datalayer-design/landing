@@ -61,7 +61,7 @@ type SvgOgStackedProps = {
 };
 
 export function SvgOgStacked({
-  tagline = 'Agent Applications',
+  tagline = 'Always-on AI Agents',
   palette: paletteProp,
   variant,
   colorMode: colorModeProp,
