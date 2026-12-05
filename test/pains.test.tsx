@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2022-2026 Datalayer, Inc.
+ *
+ * CC BY 4.0 License
+ */
+
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { getColorPalette } from '@datalayer/primer-addons';
+import * as Design from '../src';
+import { PAIN_SVGS } from '../src/svg/pains';
+
+const ORDER: [string, string, string, string][] = [
+  ['SvgPainStudio', 'studio', 'An agent takes months to build', 'The Studio'],
+  ['SvgPainAgentTeams', 'agent-teams', 'The work stops when the chat does', 'Agent Teams'],
+  ['SvgPainChannels', 'channels', 'One more bot for every channel', 'Channels'],
+  ['SvgPainAgenticUi', 'agentic-ui', 'Answers nobody can act on', 'Agentic UI'],
+  ['SvgPainObservability', 'observability', 'Nobody sees what the agent did', 'Observability'],
+  ['SvgPainPlugins', 'plugins', 'The one step the product lacks', 'Plugins'],
+  ['SvgPainSandboxes', 'codemode', 'Nowhere safe to run code', 'Sandboxes & Codemode'],
+  ['SvgPainBenchmarks', 'benchmarks', 'Better or worse? Nobody knows', 'Benchmarks & Evals'],
+  ['SvgPainLibrary', 'library', 'A result nobody can check', 'Library & Artifacts'],
+  ['SvgPainProtocols', 'protocols', 'Agents that cannot work together', 'Open Protocols'],
+  ['SvgPainPolicies', 'policies', 'Rules nobody enforces', 'Policies & Rules'],
+  ['SvgPainSecurity', 'trust', 'Blocked by security', 'Security & Trust'],
+];
+
+const escape = (text: string) => text.replace(/&/g, '&amp;');
+
+describe('PAIN_SVGS', () => {
+  it('holds the twelve pains in order, each with its component', () => {
+    expect(PAIN_SVGS.map((one) => one.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    PAIN_SVGS.forEach((one, i) => {
+      const [name, slug, pain, feature] = ORDER[i];
+      expect(one.slug).toBe(slug);
+      expect(one.pain).toBe(pain);
+      expect(one.feature).toBe(feature);
+      expect(one.Component).toBe((Design as Record<string, unknown>)[name]);
+    });
+  });
+
+  it('is exported from the package, with every component', () => {
+    expect(Design.PAIN_SVGS).toBe(PAIN_SVGS);
+  });
+
+  for (const mode of ['light', 'dark'] as const) {
+    it(`renders each, in ${mode}, as an image titled with its pain`, () => {
+      const palette = getColorPalette('datalayer', mode);
+      for (const { Component, pain, feature } of PAIN_SVGS) {
+        const markup = renderToStaticMarkup(<Component palette={palette} />);
+        expect(markup).toMatch(/^<svg[^>]* role="img"/);
+        expect(markup).toContain(`<title id="`);
+        expect(markup).toContain(`>${escape(pain)}</title>`);
+        expect(markup).toContain(escape(feature.toUpperCase()));
+        expect(markup).toContain(palette.bg);
+        expect(markup).toContain('prefers-reduced-motion');
+        expect(markup).not.toMatch(/<image\b/);
+      }
+    });
+  }
+});

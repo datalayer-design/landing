@@ -20,6 +20,7 @@ import { AVATAR_ORB_STATES, SvgAvatarOrb, type AvatarOrbState } from '../avatar'
 import DI from '../svg/SvgDI';
 import { SvgDla as DlaMark } from '../svg/SvgDla';
 import * as SvgAssets from '../svg';
+import { PAIN_SVGS, type PainSvg } from '../svg/pains';
 import SpitfireAssetUrl from '../svg/images/datalayer-1.3.0-spitfire.svg';
 import BlackSnakeAssetUrl from '../svg/images/datalayer-1.2.0-black-snake.svg';
 import KingKongAssetUrl from '../svg/images/datalayer-king-kong.svg';
@@ -30,11 +31,13 @@ type SvgComponent = ElementType;
 type SvgEntry = {
   name: string;
   Component: SvgComponent;
+  /** A pain drawing's place among the twelve, its pain and its feature. */
+  pain?: PainSvg;
 };
 
-type SvgSegment = 'All' | 'Avatar' | 'Heros' | 'Features' | 'Systems' | 'Artifacts' | 'Pixels' | 'Pictos' | 'Communication' | 'Cases' | 'Releases' | 'Logos' | 'Partners';
+type SvgSegment = 'All' | 'Avatar' | 'Heros' | 'Features' | 'Pains' | 'Systems' | 'Artifacts' | 'Pixels' | 'Pictos' | 'Communication' | 'Cases' | 'Releases' | 'Logos' | 'Partners';
 
-const SEGMENTS: SvgSegment[] = ['All', 'Artifacts', 'Avatar', 'Cases', 'Communication', 'Features', 'Heros', 'Logos', 'Partners', 'Pictos', 'Pixels', 'Releases', 'Systems'];
+const SEGMENTS: SvgSegment[] = ['All', 'Artifacts', 'Avatar', 'Cases', 'Communication', 'Features', 'Heros', 'Logos', 'Pains', 'Partners', 'Pictos', 'Pixels', 'Releases', 'Systems'];
 const SEGMENT_BY_SLUG: Record<string, SvgSegment> = SEGMENTS.reduce(
   (acc, segment) => {
     acc[segment.toLowerCase()] = segment;
@@ -46,6 +49,7 @@ SEGMENT_BY_SLUG.logo = 'Logos';
 SEGMENT_BY_SLUG.hero = 'Heros';
 SEGMENT_BY_SLUG.system = 'Systems';
 SEGMENT_BY_SLUG.partner = 'Partners';
+SEGMENT_BY_SLUG.pain = 'Pains';
 const slugForSegment = (segment: SvgSegment) => segment.toLowerCase();
 
 /** A name too long for the row of tabs; the tab keeps the full one as its title. */
@@ -462,6 +466,7 @@ const DATALAYER_SVGS: SvgEntry[] = [
       return {
         name,
         Component: SVG_COMPONENT_OVERRIDES[name] || (component as SvgComponent),
+        pain: PAIN_SVGS.find((one) => one.Component === component),
       };
     })
     .filter((entry): entry is SvgEntry => entry !== null)
@@ -542,6 +547,14 @@ const PIXELS_SVG_NAMES = new Set(['SvgPixel1', 'SvgPixel2']);
 /* An agent's avatar, drawn in the theme's colours (src/avatar). */
 const AVATAR_SVG_NAMES = new Set(['SvgAvatarOrb', 'SvgAvatarOrbTheme']);
 const PICTOS_SVG_NAMES = new Set(['SvgSkubble']);
+
+/*
+ * The twelve customer pains (src/svg/pains), each with the feature that
+ * answers it, listed in their order rather than by name.
+ */
+function isPainsSvg(entry: SvgEntry) {
+  return entry.pain !== undefined;
+}
 
 /*
  * The marks of the companies Datalayer works WITH, which are not
@@ -631,6 +644,9 @@ function svgInSegment(entry: SvgEntry, segment: SvgSegment) {
   if (segment === 'Avatar') {
     return isAvatarSvg(entry.name);
   }
+  if (segment === 'Pains') {
+    return isPainsSvg(entry);
+  }
   return (
     !isHeroSvg(entry.name)
     && !isReleaseSvg(entry.name)
@@ -643,6 +659,7 @@ function svgInSegment(entry: SvgEntry, segment: SvgSegment) {
     && !isCaseSvg(entry.name)
     && !isPartnersSvg(entry.name)
     && !isAvatarSvg(entry.name)
+    && !isPainsSvg(entry)
   );
 }
 
@@ -1114,14 +1131,15 @@ function GifDownloadMenu({
   );
 }
 
-function SvgCard({ name, Component }: SvgEntry) {
+function SvgCard({ name, Component, pain }: SvgEntry) {
   const navigate = useNavigate();
   const ref = useRef<HTMLDivElement | null>(null);
   const openDetail = () => navigate(`/svg/${name}`);
 
   return (
     <Card border p={3}>
-      <Text sx={{ fontWeight: 600, display: 'block', mb: 2 }}>{name}</Text>
+      <Text sx={{ fontWeight: 600, display: 'block', mb: pain ? 1 : 2 }}>{name}</Text>
+      {pain ? <PainCaption pain={pain} /> : null}
       <Card
         ref={ref}
         role="button"
@@ -1168,6 +1186,18 @@ function SvgCard({ name, Component }: SvgEntry) {
   );
 }
 
+/** A pain's number, the pain in its words, and the feature that answers it. */
+function PainCaption({ pain }: { pain: PainSvg }) {
+  return (
+    <Text as="p" sx={{ display: 'block', mb: 2, fontSize: 1, color: 'fg.muted' }}>
+      <Text sx={{ fontFamily: 'mono', color: 'accent.fg', mr: 2 }}>{String(pain.id).padStart(2, '0')}</Text>
+      {pain.pain}
+      <Text sx={{ mx: 1 }}>→</Text>
+      <Text sx={{ fontWeight: 600, color: 'fg.default' }}>{pain.feature}</Text>
+    </Text>
+  );
+}
+
 function SvgDetailPage() {
   const navigate = useNavigate();
   const { name } = useParams<{ name?: string }>();
@@ -1209,7 +1239,8 @@ function SvgDetailPage() {
           Download SVG
         </Button>
       </Box>
-      <Heading as="h2" sx={{ mt: 3, mb: 3 }}>{entry.name}</Heading>
+      <Heading as="h2" sx={{ mt: 3, mb: entry.pain ? 1 : 3 }}>{entry.name}</Heading>
+      {entry.pain ? <PainCaption pain={entry.pain} /> : null}
       <Card
         ref={ref}
         border
@@ -1255,7 +1286,8 @@ export function SvgPage() {
     if (!normalizedFilter) {
       return true;
     }
-    return entry.name.toLowerCase().includes(normalizedFilter);
+    const words = entry.pain ? `${entry.name} ${entry.pain.pain} ${entry.pain.feature}` : entry.name;
+    return words.toLowerCase().includes(normalizedFilter);
   };
 
   const segmentCounts = useMemo(() => {
@@ -1274,6 +1306,7 @@ export function SvgPage() {
       Cases: textFiltered.filter((entry) => svgInSegment(entry, 'Cases')).length,
       Partners: textFiltered.filter((entry) => svgInSegment(entry, 'Partners')).length,
       Avatar: textFiltered.filter((entry) => svgInSegment(entry, 'Avatar')).length,
+      Pains: textFiltered.filter((entry) => svgInSegment(entry, 'Pains')).length,
     };
   }, [normalizedFilter]);
 
@@ -1281,7 +1314,9 @@ export function SvgPage() {
     return DATALAYER_SVGS
       .filter(filterMatches)
       .filter((entry) => svgInSegment(entry, segment))
-      .sort((a, b) => a.name.localeCompare(b.name));
+      .sort((a, b) =>
+        segment === 'Pains' && a.pain && b.pain ? a.pain.id - b.pain.id : a.name.localeCompare(b.name),
+      );
   }, [segment, normalizedFilter]);
 
   if (isDetailRoute) {

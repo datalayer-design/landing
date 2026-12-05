@@ -92,3 +92,4 @@ export { SvgOg } from './SvgOg';
 export { SvgPoppy1_0 } from './SvgPoppy1_0';
 export { SvgOgStacked } from './SvgOgStacked';
 export { SvgLightHouse } from './SvgLightHouse';
+export * from './pains';
