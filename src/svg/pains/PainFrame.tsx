@@ -145,7 +145,7 @@ export function PainFrame({ number, feature, title, desc, palette, children }: P
           .${motion.breathe} { animation: ${ref('k-breathe')} 3.2s ease-in-out infinite; }
           .${motion.march} { animation: ${ref('k-march')} 1.8s linear infinite; }
           .${motion.spin} { animation: ${ref('k-spin')} 36s linear infinite; }
-          .${motion.travel} { opacity: 0; animation: ${ref('k-travel')} 4.8s linear infinite; }
+          .${motion.travel} { animation: ${ref('k-travel')} 4.8s linear infinite; }
           @media (prefers-reduced-motion: reduce) {
             .${motion.breathe}, .${motion.march}, .${motion.spin}, .${motion.travel} { animation: none; }
             .${motion.travel} { opacity: 1; offset-distance: 60%; }
@@ -162,7 +162,8 @@ export function PainFrame({ number, feature, title, desc, palette, children }: P
           <stop offset="0%" stopColor={ink.answer} stopOpacity="0.16" />
           <stop offset="100%" stopColor={ink.answer} stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={ref('seam')} x1="0" y1="0" x2="0" y2="1">
+        {/* In the drawing's own units: a vertical line's box has no width, so objectBoundingBox paints nothing. */}
+        <linearGradient id={ref('seam')} gradientUnits="userSpaceOnUse" x1={SEAM_X} y1="44" x2={SEAM_X} y2="356">
           <stop offset="0%" stopColor={p.textMuted} stopOpacity="0" />
           <stop offset="25%" stopColor={p.textMuted} stopOpacity="0.45" />
           <stop offset="75%" stopColor={p.textMuted} stopOpacity="0.45" />
