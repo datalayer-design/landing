@@ -59,3 +59,17 @@ describe('PAIN_SVGS', () => {
     });
   }
 });
+
+describe('the pain frame', () => {
+  const palette = getColorPalette('datalayer', 'dark');
+  const { Component } = PAIN_SVGS[0];
+  const markup = renderToStaticMarkup(<Component palette={palette} />);
+
+  it('paints the seam in the drawing’s own units, so a vertical line shows', () => {
+    expect(markup).toMatch(/<linearGradient[^>]*gradientUnits="userSpaceOnUse"[^>]*x1="[^"]+"[^>]*y2="356"/);
+  });
+
+  it('leaves the travelling dots’ opacity to their keyframes, so a frozen GIF keeps them', () => {
+    expect(markup).not.toMatch(/\{ opacity: 0; animation:/);
+  });
+});
