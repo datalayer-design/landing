@@ -45,8 +45,8 @@
     "styled-components": "^5.3.10"
   },
   "devDependencies": {
-    "@babel/core": "^7.12.10",
-    "@babel/plugin-transform-react-jsx": "^7.12.12",
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-transform-react-jsx": "^7.29.17",
     "@svgr/core": "^5.5.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.5",
