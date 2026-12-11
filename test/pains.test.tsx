@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { getColorPalette } from '@datalayer/primer-addons';
 import * as Design from '../src';
 import { PAIN_SVGS } from '../src/svg/pains';
-import { AGENTS_SVG_NAMES, SvgWebToAgents } from '../src/svg/agents';
+import { AGENTS_SVG_NAMES, SvgWebToAgents, SvgWebToAgentsMCP } from '../src/svg/agents';
 
 const ORDER: [string, string, string, string][] = [
   ['SvgPainStudio', 'studio', 'An agent takes a dev to build', 'The Studio'],
@@ -63,7 +63,8 @@ describe('PAIN_SVGS', () => {
 
 describe('the web moving to agents', () => {
   it('is an Agents drawing of the package, and not one of the twelve pains', () => {
-    expect(AGENTS_SVG_NAMES).toEqual(['SvgWebToAgents']);
+    expect(AGENTS_SVG_NAMES).toEqual(['SvgWebToAgents', 'SvgWebToAgentsMCP']);
+    expect(Design.SvgWebToAgentsMCP).toBe(SvgWebToAgentsMCP);
     expect(Design.SvgWebToAgents).toBe(SvgWebToAgents);
     expect(PAIN_SVGS).toHaveLength(12);
     expect(PAIN_SVGS.some((one) => one.Component === SvgWebToAgents)).toBe(false);
@@ -87,6 +88,20 @@ describe('the web moving to agents', () => {
       expect(markup.split('>POPPY<').length - 1).toBe(2);
       expect(markup).toContain('prefers-reduced-motion');
       expect(markup).not.toMatch(/<image\b/);
+    });
+
+    it(`draws, in ${mode}, the same with no Company Agent: the Personal Agent to a website and two SaaS, over MCP`, () => {
+      const markup = renderToStaticMarkup(<SvgWebToAgentsMCP palette={getColorPalette('datalayer', mode)} />);
+      expect(markup).toMatch(/^<svg[^>]* role="img"/);
+      for (const label of ['PERSONAL', 'WEBSITES', 'SAAS', 'FROM · PEOPLE VISIT EVERY SITE', 'TO · YOUR AGENT CALLS EACH SYSTEM']) {
+        expect(markup).toContain(label);
+      }
+      // One MCP connection per system, and nothing of the Company Agents' drawing.
+      expect(markup.split('>MCP<').length - 1).toBe(3);
+      for (const absent of ['>COMPANY<', '>POPPY<', '>A2A<']) {
+        expect(markup).not.toContain(absent);
+      }
+      expect(markup).not.toMatch(/>0\d<\/text>/);
     });
   }
 });

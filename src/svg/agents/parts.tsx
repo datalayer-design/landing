@@ -1,0 +1,117 @@
+/*
+ * Copyright (c) 2022-2026 Datalayer, Inc.
+ *
+ * CC BY 4.0 License
+ */
+
+/**
+ * What the drawings of the web's traffic moving to agents share: a place on the
+ * web, a person, the tag naming a protocol on a link, and the half every one of
+ * them starts from: a person going to every website and every SaaS themselves.
+ */
+
+import type { ColorPalette } from '@datalayer/primer-addons';
+import { Label, MONO, Panel, wash, type PainInks } from '../pains/PainFrame';
+
+export type Place = 'web' | 'saas';
+
+/** A place on the web, drawn small: a browser window, or a cloud. */
+export function PlaceTile({
+  kind, x, y, ink, p, dim = false,
+}: { kind: Place; x: number; y: number; ink: string; p: ColorPalette; dim?: boolean }) {
+  const stroke = { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <g opacity={dim ? 0.8 : 1}>
+      {dim ? null : <circle cx={x} cy={y} r="27" fill={ink} opacity={wash(p, 0.08)} />}
+      <Panel x={x - 20} y={y - 18} w={40} h={36} ink={ink} p={p} strokeOpacity={dim ? 0.45 : 0.8} dashed={dim} />
+      {kind === 'web' ? (
+        <g>
+          <rect x={x - 12} y={y - 10} width="24" height="20" rx="3" {...stroke} />
+          <line x1={x - 12} y1={y - 4} x2={x + 12} y2={y - 4} {...stroke} />
+          <circle cx={x - 8.5} cy={y - 7} r="0.9" fill={ink} />
+          <circle cx={x - 5.5} cy={y - 7} r="0.9" fill={ink} />
+          <line x1={x - 7} y1={y + 1} x2={x + 5} y2={y + 1} {...stroke} strokeOpacity="0.6" />
+          <line x1={x - 7} y1={y + 5} x2={x + 1} y2={y + 5} {...stroke} strokeOpacity="0.6" />
+        </g>
+      ) : (
+        <path
+          d={`M${x - 7} ${y + 8} h13 a6 6 0 0 0 1.2 -11.9 a8 8 0 0 0 -15.4 -1.6 a6.8 6.8 0 0 0 1.2 13.5 Z`}
+          {...stroke}
+        />
+      )}
+    </g>
+  );
+}
+
+/** A person: a head and shoulders in a round frame, as large as an agent. */
+export function Person({ x, y, r = 24, ink, p, dim = false }: { x: number; y: number; r?: number; ink: string; p: ColorPalette; dim?: boolean }) {
+  const k = r / 24;
+  return (
+    <g>
+      <circle
+        cx={x} cy={y} r={r}
+        fill={p.bgPanel} stroke={ink} strokeWidth={dim ? 1.4 : 1.8} strokeOpacity={dim ? 0.85 : 0.9}
+      />
+      <circle cx={x} cy={y - 6 * k} r={6 * k} fill="none" stroke={ink} strokeWidth="1.8" />
+      <path
+        d={`M${x - 11 * k} ${y + 13 * k} a${11 * k} ${10 * k} 0 0 1 ${22 * k} 0`}
+        fill="none" stroke={ink} strokeWidth="1.8" strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+/* ── From: a person, and every place they go to themselves ── */
+export const YOU = { x: 82, y: 194 };
+export const TRIPS: { x: number; y: number; kind: Place }[] = [
+  { x: 304, y: 96, kind: 'web' },
+  { x: 304, y: 146, kind: 'web' },
+  { x: 304, y: 196, kind: 'web' },
+  { x: 304, y: 264, kind: 'saas' },
+  { x: 304, y: 314, kind: 'saas' },
+];
+
+/** The name of a protocol, on a tag set on the link that speaks it. */
+export function ProtocolTag({ x, y, w, ink, p, children }: { x: number; y: number; w: number; ink: string; p: ColorPalette; children: string }) {
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 8} width={w} height="16" rx="8" fill={p.bgPanel} stroke={ink} strokeOpacity="0.9" strokeWidth="1.2" />
+      <text x={x} y={y + 3.2} fontFamily={MONO} fontSize="9" fontWeight="700" fill={ink} textAnchor="middle" letterSpacing="1">{children}</text>
+    </g>
+  );
+}
+
+/** The half they start from: one trip per place, all of them the person's. */
+export function FromPeople({ ink, p }: { ink: PainInks; p: ColorPalette }) {
+  return (
+    <g>
+      {/* ── From: one trip per place, all of them the person's ── */}
+      {TRIPS.map((t, i) => {
+        const bend = (t.y - YOU.y) * 0.35;
+        return (
+          <path
+            key={i}
+            d={`M${YOU.x + 26} ${YOU.y} C${YOU.x + 110} ${YOU.y + bend} ${t.x - 120} ${t.y} ${t.x - 24} ${t.y}`}
+            fill="none" stroke={ink.muted} strokeOpacity="0.5" strokeWidth="1.3" strokeDasharray="4 4"
+          />
+        );
+      })}
+      {TRIPS.map((t, i) => (
+        <g key={`trip-${i}`}>
+          <PlaceTile kind={t.kind} x={t.x} y={t.y} ink={ink.muted} p={p} dim />
+          <path d={`M${t.x - 31} ${t.y - 4} l5 4 l-5 4`} fill="none" stroke={ink.muted} strokeOpacity="0.6" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      ))}
+      <Label x={324} y={68} ink={ink.muted} anchor="end" size={10}>WEBSITES</Label>
+      <Label x={324} y={236} ink={ink.muted} anchor="end" size={10}>SAAS</Label>
+      {/* The hurt spot: the person, who makes every trip. */}
+      <Person x={YOU.x} y={YOU.y} ink={ink.pain} p={p} dim />
+      <g>
+        <circle cx={YOU.x + 19} cy={YOU.y - 20} r="10" fill={p.bgPanel} stroke={ink.pain} strokeWidth="1.4" />
+        <text x={YOU.x + 19} y={YOU.y - 15.8} fontFamily={MONO} fontSize="11" fontWeight="700" fill={ink.pain} textAnchor="middle">×5</text>
+      </g>
+      <Label x={YOU.x} y={YOU.y + 46} ink={ink.pain} size={10}>YOU</Label>
+      <Label x={32} y={372} ink={ink.muted} anchor="start" size={10}>FROM · PEOPLE VISIT EVERY SITE</Label>
+    </g>
+  );
+}
