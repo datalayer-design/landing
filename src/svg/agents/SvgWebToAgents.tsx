@@ -11,7 +11,7 @@
  * From: a person goes to every website and every SaaS themselves, one trip
  * each. To: the person asks their Personal Agent, which asks two Company
  * Agents: the first goes to its one website, the second to its website and
- * its two SaaS.
+ * its two SaaS. The two Company Agents also ask each other (A2A).
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
@@ -113,7 +113,7 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
       feature="Personal & Company Agents"
       palette={palette}
       title="The web's traffic is moving to agents"
-      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which asks two Company Agents: the first goes to its website, the second to its website and its two SaaS."
+      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which asks two Company Agents: the first goes to its website, the second to its website and its two SaaS. The two Company Agents also ask each other, agent to agent (A2A)."
     >
       {({ p, ink, motion }) => {
         const inks = [ink.second, ink.third];
@@ -168,6 +168,20 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
                 </g>
               );
             })}
+            {/* The two Company Agents also ask each other, agent to agent. */}
+            {(() => {
+              const [first, second] = COMPANIES;
+              const between = `M${first.x + 28} ${first.y + 36} L${second.x + 28} ${second.y - 40}`;
+              return (
+                <g>
+                  <path d={between} fill="none" stroke={ink.ask} strokeOpacity="0.85" strokeWidth="1.8" strokeDasharray="5 4" className={motion.march} />
+                  <circle className={motion.travel} r="3" fill={ink.ask} style={{ offsetPath: `path('${between}')`, animationDelay: '-1.6s' }} />
+                  <path d={`M${first.x + 23} ${first.y + 44} l5 -6 l5 6`} fill="none" stroke={ink.ask} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={`M${second.x + 23} ${second.y - 48} l5 6 l5 -6`} fill="none" stroke={ink.ask} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <Label x={first.x + 38} y={(first.y + second.y) / 2 + 8} ink={ink.ask} anchor="start" size={10}>A2A</Label>
+                </g>
+              );
+            })()}
             {COMPANIES.map((c, i) => (
               <g key={`company-${i}`}>
                 {c.places.map((t, j) => (
