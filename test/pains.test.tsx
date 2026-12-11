@@ -9,20 +9,21 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { getColorPalette } from '@datalayer/primer-addons';
 import * as Design from '../src';
 import { PAIN_SVGS } from '../src/svg/pains';
+import { AGENTS_SVG_NAMES, SvgWebToAgents } from '../src/svg/agents';
 
 const ORDER: [string, string, string, string][] = [
-  ['SvgPainStudio', 'studio', 'An agent takes months to build', 'The Studio'],
+  ['SvgPainStudio', 'studio', 'An agent takes a dev to build', 'The Studio'],
   ['SvgPainAgentTeams', 'agent-teams', 'The work stops when the chat does', 'Agent Teams'],
   ['SvgPainChannels', 'channels', 'One more bot for every channel', 'Channels'],
   ['SvgPainAgenticUi', 'agentic-ui', 'Answers nobody can act on', 'Agentic UI'],
   ['SvgPainObservability', 'observability', 'Nobody sees what the agent did', 'Observability'],
   ['SvgPainPlugins', 'plugins', 'The one step the product lacks', 'Plugins'],
-  ['SvgPainSandboxes', 'codemode', 'Nowhere safe to run code', 'Sandboxes & Codemode'],
+  ['SvgPainSandboxes', 'sandboxes-codemode', 'Nowhere safe to run code', 'Sandboxes & Codemode'],
   ['SvgPainBenchmarks', 'benchmarks', 'Better or worse? Nobody knows', 'Benchmarks & Evals'],
   ['SvgPainLibrary', 'library', 'A result nobody can check', 'Library & Artifacts'],
   ['SvgPainProtocols', 'protocols', 'Agents that cannot work together', 'Open Protocols'],
-  ['SvgPainPolicies', 'policies', 'Rules nobody enforces', 'Policies & Rules'],
-  ['SvgPainSecurity', 'trust', 'Blocked by security', 'Security & Trust'],
+  ['SvgPainSecurityGovernance', 'security-governance', 'Rules nobody enforces', 'Security & Governance'],
+  ['SvgPainTrustCompliance', 'trust-compliance', 'Blocked by security', 'Trust & Compliance'],
 ];
 
 const escape = (text: string) => text.replace(/&/g, '&amp;');
@@ -56,6 +57,30 @@ describe('PAIN_SVGS', () => {
         expect(markup).toContain('prefers-reduced-motion');
         expect(markup).not.toMatch(/<image\b/);
       }
+    });
+  }
+});
+
+describe('the web moving to agents', () => {
+  it('is an Agents drawing of the package, and not one of the twelve pains', () => {
+    expect(AGENTS_SVG_NAMES).toEqual(['SvgWebToAgents']);
+    expect(Design.SvgWebToAgents).toBe(SvgWebToAgents);
+    expect(PAIN_SVGS).toHaveLength(12);
+    expect(PAIN_SVGS.some((one) => one.Component === SvgWebToAgents)).toBe(false);
+  });
+
+  for (const mode of ['light', 'dark'] as const) {
+    it(`draws, in ${mode}, the person, the two agents and the places, with no pain number`, () => {
+      const palette = getColorPalette('datalayer', mode);
+      const markup = renderToStaticMarkup(<SvgWebToAgents palette={palette} />);
+      expect(markup).toMatch(/^<svg[^>]* role="img"/);
+      expect(markup).toContain(`>The web&#x27;s traffic is moving to agents</title>`);
+      for (const label of ['PERSONAL', 'COMPANY', 'WEBSITES', 'SAAS', 'FROM · PEOPLE VISIT EVERY SITE', 'TO · AGENTS ASK AGENTS']) {
+        expect(markup).toContain(label);
+      }
+      expect(markup).not.toMatch(/>0\d<\/text>/);
+      expect(markup).toContain('prefers-reduced-motion');
+      expect(markup).not.toMatch(/<image\b/);
     });
   }
 });

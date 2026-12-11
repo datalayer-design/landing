@@ -5,7 +5,7 @@
  */
 
 /**
- * Pain 12, Blocked by security, answered by Security & Trust.
+ * Pain 12, Blocked by security, answered by Trust & Compliance.
  *
  * The pain: the agent kept outside, a locked wall between it and the
  * company's data. The answer: the agent let in with an identity of its own,
@@ -39,11 +39,11 @@ function Padlock({ x, y, ink, fill, s = 1 }: { x: number; y: number; ink: string
   );
 }
 
-export function SvgPainSecurity({ palette }: { palette?: ColorPalette } = {}) {
+export function SvgPainTrustCompliance({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
       number={12}
-      feature="Security & Trust"
+      feature="Trust & Compliance"
       palette={palette}
       title="Blocked by security"
       desc="On the left, the agent is kept outside a locked wall, away from the company's data. On the right, the agent is let in with its own identity, scoped to the one object it may reach, its action approved, and every run written to an audit log."
@@ -111,4 +111,4 @@ export function SvgPainSecurity({ palette }: { palette?: ColorPalette } = {}) {
   );
 }
 
-export default SvgPainSecurity;
+export default SvgPainTrustCompliance;

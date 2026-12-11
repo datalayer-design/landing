@@ -5,7 +5,7 @@
  */
 
 /**
- * Pain 1, An agent takes months to build, answered by the Studio.
+ * Pain 1, An agent takes a dev to build, answered by the Studio.
  *
  * The pain: a year of months on a calendar, nine of them gone, and the agent
  * at the end of the road still only an outline. The answer: one spec, and
@@ -21,7 +21,7 @@ export function SvgPainStudio({ palette }: { palette?: ColorPalette } = {}) {
       number={1}
       feature="The Studio"
       palette={palette}
-      title="An agent takes months to build"
+      title="An agent takes a dev to build"
       desc="On the left, months go by on a calendar while the agent is still an outline. On the right, the Studio turns one spec into an agent at work, tested, priced and shipped."
     >
       {({ p, ink, motion }) => (

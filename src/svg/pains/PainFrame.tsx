@@ -78,8 +78,8 @@ export type PainKit = {
 };
 
 export type PainFrameProps = {
-  /** The pain's number, 1 to 12. */
-  number: number;
+  /** The pain's number, 1 to 12; none for a drawing that is not one of the twelve. */
+  number?: number;
   /** The feature's name, top right. */
   feature: string;
   /** The pain in words: the drawing's title. */
@@ -179,10 +179,14 @@ export function PainFrame({ number, feature, title, desc, palette, children }: P
 
       <g aria-hidden="true" filter={p.isLight ? 'url(#svgLightBoost)' : undefined}>
         {/* The pain's number, and the feature that answers it. */}
-        <text x="32" y="38" fontFamily={MONO} fontSize="11" fill={p.textMuted} letterSpacing="2">
-          {String(number).padStart(2, '0')}
-        </text>
-        <line x1="56" y1="34" x2="80" y2="34" stroke={ink.pain} strokeOpacity="0.6" strokeWidth="1.2" />
+        {number === undefined ? null : (
+          <>
+            <text x="32" y="38" fontFamily={MONO} fontSize="11" fill={p.textMuted} letterSpacing="2">
+              {String(number).padStart(2, '0')}
+            </text>
+            <line x1="56" y1="34" x2="80" y2="34" stroke={ink.pain} strokeOpacity="0.6" strokeWidth="1.2" />
+          </>
+        )}
         <text x={PAIN_WIDTH - 32} y="38" fontFamily={MONO} fontSize="11" fill={ink.answer} letterSpacing="2" textAnchor="end">
           {feature.toUpperCase()}
         </text>

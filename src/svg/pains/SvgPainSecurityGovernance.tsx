@@ -5,7 +5,7 @@
  */
 
 /**
- * Pain 11, Rules nobody enforces, answered by Policies & Rules.
+ * Pain 11, Rules nobody enforces, answered by Security & Governance.
  *
  * The pain: the policy is a document set aside, and the agent sends message
  * after message past it. The answer: the rules written into a firewall
@@ -28,11 +28,11 @@ function Envelope({ x, y, ink, p, opacity = 1 }: { x: number; y: number; ink: st
 
 const WALL_X = 600;
 
-export function SvgPainPolicies({ palette }: { palette?: ColorPalette } = {}) {
+export function SvgPainSecurityGovernance({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
       number={11}
-      feature="Policies & Rules"
+      feature="Security & Governance"
       palette={palette}
       title="Rules nobody enforces"
       desc="On the left, the policy sits in a document while the agent sends message after message past it. On the right, the rules are written into a firewall between the agent and the world, which lets one call through, holds one to ask first and refuses one."
@@ -119,4 +119,4 @@ export function SvgPainPolicies({ palette }: { palette?: ColorPalette } = {}) {
   );
 }
 
-export default SvgPainPolicies;
+export default SvgPainSecurityGovernance;

@@ -21,6 +21,7 @@ import DI from '../svg/SvgDI';
 import { SvgDla as DlaMark } from '../svg/SvgDla';
 import * as SvgAssets from '../svg';
 import { PAIN_SVGS, type PainSvg } from '../svg/pains';
+import { AGENTS_SVG_NAMES } from '../svg/agents';
 import SpitfireAssetUrl from '../svg/images/datalayer-1.3.0-spitfire.svg';
 import BlackSnakeAssetUrl from '../svg/images/datalayer-1.2.0-black-snake.svg';
 import KingKongAssetUrl from '../svg/images/datalayer-king-kong.svg';
@@ -35,9 +36,9 @@ type SvgEntry = {
   pain?: PainSvg;
 };
 
-type SvgSegment = 'All' | 'Avatar' | 'Heros' | 'Features' | 'Pains' | 'Systems' | 'Artifacts' | 'Pixels' | 'Pictos' | 'Communication' | 'Cases' | 'Releases' | 'Logos' | 'Partners';
+type SvgSegment = 'All' | 'Agents' | 'Avatar' | 'Heros' | 'Features' | 'Pains' | 'Systems' | 'Artifacts' | 'Pixels' | 'Pictos' | 'Communication' | 'Cases' | 'Releases' | 'Logos' | 'Partners';
 
-const SEGMENTS: SvgSegment[] = ['All', 'Artifacts', 'Avatar', 'Cases', 'Communication', 'Features', 'Heros', 'Logos', 'Pains', 'Partners', 'Pictos', 'Pixels', 'Releases', 'Systems'];
+const SEGMENTS: SvgSegment[] = ['All', 'Agents', 'Artifacts', 'Avatar', 'Cases', 'Communication', 'Features', 'Heros', 'Logos', 'Pains', 'Partners', 'Pictos', 'Pixels', 'Releases', 'Systems'];
 const SEGMENT_BY_SLUG: Record<string, SvgSegment> = SEGMENTS.reduce(
   (acc, segment) => {
     acc[segment.toLowerCase()] = segment;
@@ -50,6 +51,7 @@ SEGMENT_BY_SLUG.hero = 'Heros';
 SEGMENT_BY_SLUG.system = 'Systems';
 SEGMENT_BY_SLUG.partner = 'Partners';
 SEGMENT_BY_SLUG.pain = 'Pains';
+SEGMENT_BY_SLUG.agent = 'Agents';
 const slugForSegment = (segment: SvgSegment) => segment.toLowerCase();
 
 /** A name too long for the row of tabs; the tab keeps the full one as its title. */
@@ -552,6 +554,9 @@ const PICTOS_SVG_NAMES = new Set(['SvgSkubble']);
  * The twelve customer pains (src/svg/pains), each with the feature that
  * answers it, listed in their order rather than by name.
  */
+/* Agents at work on the web (src/svg/agents). */
+const isAgentsSvg = (name: string) => AGENTS_SVG_NAMES.includes(name);
+
 function isPainsSvg(entry: SvgEntry) {
   return entry.pain !== undefined;
 }
@@ -647,6 +652,9 @@ function svgInSegment(entry: SvgEntry, segment: SvgSegment) {
   if (segment === 'Pains') {
     return isPainsSvg(entry);
   }
+  if (segment === 'Agents') {
+    return isAgentsSvg(entry.name);
+  }
   return (
     !isHeroSvg(entry.name)
     && !isReleaseSvg(entry.name)
@@ -660,6 +668,7 @@ function svgInSegment(entry: SvgEntry, segment: SvgSegment) {
     && !isPartnersSvg(entry.name)
     && !isAvatarSvg(entry.name)
     && !isPainsSvg(entry)
+    && !isAgentsSvg(entry.name)
   );
 }
 
@@ -1307,6 +1316,7 @@ export function SvgPage() {
       Partners: textFiltered.filter((entry) => svgInSegment(entry, 'Partners')).length,
       Avatar: textFiltered.filter((entry) => svgInSegment(entry, 'Avatar')).length,
       Pains: textFiltered.filter((entry) => svgInSegment(entry, 'Pains')).length,
+      Agents: textFiltered.filter((entry) => svgInSegment(entry, 'Agents')).length,
     };
   }, [normalizedFilter]);
 

@@ -24,8 +24,8 @@ import { SvgPainSandboxes } from './SvgPainSandboxes';
 import { SvgPainBenchmarks } from './SvgPainBenchmarks';
 import { SvgPainLibrary } from './SvgPainLibrary';
 import { SvgPainProtocols } from './SvgPainProtocols';
-import { SvgPainPolicies } from './SvgPainPolicies';
-import { SvgPainSecurity } from './SvgPainSecurity';
+import { SvgPainSecurityGovernance } from './SvgPainSecurityGovernance';
+import { SvgPainTrustCompliance } from './SvgPainTrustCompliance';
 
 export {
   SvgPainStudio,
@@ -38,8 +38,8 @@ export {
   SvgPainBenchmarks,
   SvgPainLibrary,
   SvgPainProtocols,
-  SvgPainPolicies,
-  SvgPainSecurity,
+  SvgPainSecurityGovernance,
+  SvgPainTrustCompliance,
 };
 
 export type PainSvg = {
@@ -55,16 +55,16 @@ export type PainSvg = {
 };
 
 export const PAIN_SVGS: readonly PainSvg[] = [
-  { id: 1, slug: 'studio', pain: 'An agent takes months to build', feature: 'The Studio', Component: SvgPainStudio },
+  { id: 1, slug: 'studio', pain: 'An agent takes a dev to build', feature: 'The Studio', Component: SvgPainStudio },
   { id: 2, slug: 'agent-teams', pain: 'The work stops when the chat does', feature: 'Agent Teams', Component: SvgPainAgentTeams },
   { id: 3, slug: 'channels', pain: 'One more bot for every channel', feature: 'Channels', Component: SvgPainChannels },
   { id: 4, slug: 'agentic-ui', pain: 'Answers nobody can act on', feature: 'Agentic UI', Component: SvgPainAgenticUi },
   { id: 5, slug: 'observability', pain: 'Nobody sees what the agent did', feature: 'Observability', Component: SvgPainObservability },
   { id: 6, slug: 'plugins', pain: 'The one step the product lacks', feature: 'Plugins', Component: SvgPainPlugins },
-  { id: 7, slug: 'codemode', pain: 'Nowhere safe to run code', feature: 'Sandboxes & Codemode', Component: SvgPainSandboxes },
+  { id: 7, slug: 'sandboxes-codemode', pain: 'Nowhere safe to run code', feature: 'Sandboxes & Codemode', Component: SvgPainSandboxes },
   { id: 8, slug: 'benchmarks', pain: 'Better or worse? Nobody knows', feature: 'Benchmarks & Evals', Component: SvgPainBenchmarks },
   { id: 9, slug: 'library', pain: 'A result nobody can check', feature: 'Library & Artifacts', Component: SvgPainLibrary },
   { id: 10, slug: 'protocols', pain: 'Agents that cannot work together', feature: 'Open Protocols', Component: SvgPainProtocols },
-  { id: 11, slug: 'policies', pain: 'Rules nobody enforces', feature: 'Policies & Rules', Component: SvgPainPolicies },
-  { id: 12, slug: 'trust', pain: 'Blocked by security', feature: 'Security & Trust', Component: SvgPainSecurity },
+  { id: 11, slug: 'security-governance', pain: 'Rules nobody enforces', feature: 'Security & Governance', Component: SvgPainSecurityGovernance },
+  { id: 12, slug: 'trust-compliance', pain: 'Blocked by security', feature: 'Trust & Compliance', Component: SvgPainTrustCompliance },
 ];
