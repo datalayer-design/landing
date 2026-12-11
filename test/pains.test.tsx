@@ -79,6 +79,9 @@ describe('the web moving to agents', () => {
         expect(markup).toContain(label);
       }
       expect(markup).not.toMatch(/>0\d<\/text>/);
+      // Two Company Agents, one above the other: a website for the first, a website and two SaaS for the second.
+      expect(markup.match(/>COMPANY</g)).toHaveLength(2);
+      expect(markup.match(/>WEBSITE</g)).toHaveLength(2);
       expect(markup).toContain('prefers-reduced-motion');
       expect(markup).not.toMatch(/<image\b/);
     });
