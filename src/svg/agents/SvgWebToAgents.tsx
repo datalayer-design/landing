@@ -11,11 +11,15 @@
  * From: a person goes to every website and every SaaS themselves, one trip
  * each. To: the person asks their Personal Agent, which asks two Company
  * Agents: the first goes to its one website, the second to its website and
- * its two SaaS. The two Company Agents also ask each other (A2A).
+ * its two SaaS. The two Company Agents also ask each other.
+ *
+ * Each link between agents carries the name of its protocol, on a tag set on
+ * the line: Poppy between the Personal Agent and a Company Agent, A2A between
+ * the two Company Agents.
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
-import { Agent, Label, PainFrame, Panel, wash } from '../pains/PainFrame';
+import { Agent, Label, MONO, PainFrame, Panel, wash } from '../pains/PainFrame';
 
 type Place = 'web' | 'saas';
 
@@ -76,19 +80,29 @@ const TRIPS: { x: number; y: number; kind: Place }[] = [
 ];
 
 /* ── To: the person, their agent, two companies' agents, then each company's places ── */
-const USER = { x: 446, y: 194 };
-const PERSONAL = { x: 512, y: 194 };
+const USER = { x: 444, y: 194 };
+const PERSONAL = { x: 504, y: 194 };
 /** Two Company Agents, one above the other: the first has one website, the second a website and two SaaS. */
 const COMPANIES: { x: number; y: number; places: { x: number; y: number; kind: Place }[] }[] = [
-  { x: 622, y: 108, places: [{ x: 740, y: 108, kind: 'web' }] },
+  { x: 638, y: 108, places: [{ x: 750, y: 108, kind: 'web' }] },
   {
-    x: 622, y: 268, places: [
-      { x: 740, y: 206, kind: 'web' },
-      { x: 740, y: 272, kind: 'saas' },
-      { x: 740, y: 322, kind: 'saas' },
+    x: 638, y: 268, places: [
+      { x: 750, y: 206, kind: 'web' },
+      { x: 750, y: 272, kind: 'saas' },
+      { x: 750, y: 322, kind: 'saas' },
     ],
   },
 ];
+
+/** The name of a protocol, on a tag set on the link that speaks it. */
+function ProtocolTag({ x, y, w, ink, p, children }: { x: number; y: number; w: number; ink: string; p: ColorPalette; children: string }) {
+  return (
+    <g>
+      <rect x={x - w / 2} y={y - 8} width={w} height="16" rx="8" fill={p.bgPanel} stroke={ink} strokeOpacity="0.9" strokeWidth="1.2" />
+      <text x={x} y={y + 3.2} fontFamily={MONO} fontSize="9" fontWeight="700" fill={ink} textAnchor="middle" letterSpacing="1">{children}</text>
+    </g>
+  );
+}
 
 /** A Company Agent, on the company's own address: an agent in a window. */
 function CompanyAgent({ x, y, ink, p }: { x: number; y: number; ink: string; p: ColorPalette }) {
@@ -113,7 +127,7 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
       feature="Personal & Company Agents"
       palette={palette}
       title="The web's traffic is moving to agents"
-      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which asks two Company Agents: the first goes to its website, the second to its website and its two SaaS. The two Company Agents also ask each other, agent to agent (A2A)."
+      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which asks two Company Agents: the first goes to its website, the second to its website and its two SaaS. The Personal Agent and each Company Agent speak Poppy; the two Company Agents also ask each other, in A2A."
     >
       {({ p, ink, motion }) => {
         const inks = [ink.second, ink.third];
@@ -143,7 +157,7 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
             <Person x={YOU.x} y={YOU.y} ink={ink.pain} p={p} dim />
             <g>
               <circle cx={YOU.x + 19} cy={YOU.y - 20} r="10" fill={p.bgPanel} stroke={ink.pain} strokeWidth="1.4" />
-              <text x={YOU.x + 19} y={YOU.y - 15.8} fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace" fontSize="11" fontWeight="700" fill={ink.pain} textAnchor="middle">×5</text>
+              <text x={YOU.x + 19} y={YOU.y - 15.8} fontFamily={MONO} fontSize="11" fontWeight="700" fill={ink.pain} textAnchor="middle">×5</text>
             </g>
             <Label x={YOU.x} y={YOU.y + 46} ink={ink.pain} size={10}>YOU</Label>
             <Label x={32} y={372} ink={ink.muted} anchor="start" size={10}>FROM · PEOPLE VISIT EVERY SITE</Label>
@@ -156,8 +170,10 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
                 <g key={`handoff-${i}`}>
                   <path d={handoff} fill="none" stroke={ink.answer} strokeOpacity="0.8" strokeWidth="2" strokeDasharray="5 4" className={motion.march} />
                   <circle className={motion.travel} r="3.4" fill={ink.answer} style={{ offsetPath: `path('${handoff}')`, animationDelay: `${i * -2.4}s` }} />
+                  {/* Half way along the handoff: the protocol the two agents speak. */}
+                  <ProtocolTag x={(PERSONAL.x + c.x - 10) / 2} y={(PERSONAL.y + c.y) / 2} w={46} ink={ink.answer} p={p}>POPPY</ProtocolTag>
                   {c.places.map((t, j) => {
-                    const d = `M${c.x + 34} ${c.y} C${c.x + 66} ${c.y} ${t.x - 56} ${t.y} ${t.x - 22} ${t.y}`;
+                    const d = `M${c.x + 34} ${c.y} C${c.x + 60} ${c.y} ${t.x - 48} ${t.y} ${t.x - 22} ${t.y}`;
                     return (
                       <g key={j}>
                         <path d={d} fill="none" stroke={inks[i]} strokeOpacity="0.6" strokeWidth="1.6" strokeDasharray="5 4" className={motion.march} />
@@ -171,14 +187,15 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
             {/* The two Company Agents also ask each other, agent to agent. */}
             {(() => {
               const [first, second] = COMPANIES;
-              const between = `M${first.x + 28} ${first.y + 36} L${second.x + 28} ${second.y - 40}`;
+              const LINK = 30;
+              const between = `M${first.x + LINK} ${first.y + 36} L${second.x + LINK} ${second.y - 40}`;
               return (
                 <g>
                   <path d={between} fill="none" stroke={ink.ask} strokeOpacity="0.85" strokeWidth="1.8" strokeDasharray="5 4" className={motion.march} />
                   <circle className={motion.travel} r="3" fill={ink.ask} style={{ offsetPath: `path('${between}')`, animationDelay: '-1.6s' }} />
-                  <path d={`M${first.x + 23} ${first.y + 44} l5 -6 l5 6`} fill="none" stroke={ink.ask} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d={`M${second.x + 23} ${second.y - 48} l5 6 l5 -6`} fill="none" stroke={ink.ask} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                  <Label x={first.x + 38} y={(first.y + second.y) / 2 + 8} ink={ink.ask} anchor="start" size={10}>A2A</Label>
+                  <path d={`M${first.x + LINK - 5} ${first.y + 44} l5 -6 l5 6`} fill="none" stroke={ink.ask} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d={`M${second.x + LINK - 5} ${second.y - 48} l5 6 l5 -6`} fill="none" stroke={ink.ask} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                  <ProtocolTag x={first.x + LINK} y={(first.y + second.y) / 2 + 13} w={32} ink={ink.ask} p={p}>A2A</ProtocolTag>
                 </g>
               );
             })()}
@@ -190,9 +207,9 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
                 <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} />
               </g>
             ))}
-            <Label x={760} y={80} ink={ink.second} anchor="end" size={10}>WEBSITE</Label>
-            <Label x={760} y={178} ink={ink.third} anchor="end" size={10}>WEBSITE</Label>
-            <Label x={760} y={243} ink={ink.third} anchor="end" size={10}>SAAS</Label>
+            <Label x={770} y={80} ink={ink.second} anchor="end" size={10}>WEBSITE</Label>
+            <Label x={770} y={178} ink={ink.third} anchor="end" size={10}>WEBSITE</Label>
+            <Label x={770} y={243} ink={ink.third} anchor="end" size={10}>SAAS</Label>
 
             <Person x={USER.x} y={USER.y} r={20} ink={ink.fourth} p={p} />
             <Label x={USER.x} y={USER.y + 46} ink={ink.fourth} size={10}>YOU</Label>

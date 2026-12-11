@@ -84,6 +84,7 @@ describe('the web moving to agents', () => {
       expect(markup.match(/>WEBSITE</g)).toHaveLength(2);
       // The two Company Agents ask each other.
       expect(markup).toContain('>A2A<');
+      expect(markup.split('>POPPY<').length - 1).toBe(2);
       expect(markup).toContain('prefers-reduced-motion');
       expect(markup).not.toMatch(/<image\b/);
     });
