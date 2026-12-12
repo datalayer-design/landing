@@ -231,7 +231,7 @@ const CLIENTS: Client[] = [
   { key: 'a2a', protocol: 'A2A', tag: 36, at: { x: 670, y: 280 }, reach: 50 },
 ];
 
-export function SvgAgentService({ palette }: { palette?: ColorPalette } = {}) {
+export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
       feature="Agent Service"
@@ -352,4 +352,4 @@ export function SvgAgentService({ palette }: { palette?: ColorPalette } = {}) {
   );
 }
 
-export default SvgAgentService;
+export default SvgAgents3;

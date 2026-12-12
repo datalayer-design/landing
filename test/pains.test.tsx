@@ -9,7 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { getColorPalette } from '@datalayer/primer-addons';
 import * as Design from '../src';
 import { PAIN_SVGS } from '../src/svg/pains';
-import { AGENTS_SVG_NAMES, SvgWebToAgents, SvgWebToAgentsMCP } from '../src/svg/agents';
+import { AGENTS_SVG_NAMES, SvgAgents1, SvgAgents2, SvgAgents3 } from '../src/svg/agents';
 
 const ORDER: [string, string, string, string][] = [
   ['SvgPainStudio', 'studio', 'An agent takes a dev to build', 'The Studio'],
@@ -62,45 +62,65 @@ describe('PAIN_SVGS', () => {
 });
 
 describe('the web moving to agents', () => {
-  it('is an Agents drawing of the package, and not one of the twelve pains', () => {
-    expect(AGENTS_SVG_NAMES).toEqual(['SvgWebToAgents', 'SvgWebToAgentsMCP']);
-    expect(Design.SvgWebToAgentsMCP).toBe(SvgWebToAgentsMCP);
-    expect(Design.SvgWebToAgents).toBe(SvgWebToAgents);
+  it('is three Agents drawings of the package, and none of the twelve pains', () => {
+    expect(AGENTS_SVG_NAMES).toEqual(['SvgAgents1', 'SvgAgents2', 'SvgAgents3']);
+    expect(Design.SvgAgents2).toBe(SvgAgents2);
+    expect(Design.SvgAgents1).toBe(SvgAgents1);
+    expect(Design.SvgAgents3).toBe(SvgAgents3);
     expect(PAIN_SVGS).toHaveLength(12);
-    expect(PAIN_SVGS.some((one) => one.Component === SvgWebToAgents)).toBe(false);
+    for (const Component of [SvgAgents2, SvgAgents1, SvgAgents3]) {
+      expect(PAIN_SVGS.some((one) => one.Component === Component)).toBe(false);
+    }
   });
 
   for (const mode of ['light', 'dark'] as const) {
-    it(`draws, in ${mode}, the person, the two agents and the places, with no pain number`, () => {
+    it(`draws, in ${mode}, the person, their agent and two Agent Services, with no pain number`, () => {
       const palette = getColorPalette('datalayer', mode);
-      const markup = renderToStaticMarkup(<SvgWebToAgents palette={palette} />);
+      const markup = renderToStaticMarkup(<SvgAgents2 palette={palette} />);
       expect(markup).toMatch(/^<svg[^>]* role="img"/);
       expect(markup).toContain(`>The web&#x27;s traffic is moving to agents</title>`);
-      for (const label of ['PERSONAL', 'COMPANY', 'WEBSITES', 'SAAS', 'FROM · PEOPLE VISIT EVERY SITE', 'TO · AGENTS ASK AGENTS']) {
+      for (const label of ['PERSONAL', 'WEBSITES', 'SAAS', 'FROM · PEOPLE VISIT EVERY SITE', 'TO · AGENTS ASK AGENTS']) {
         expect(markup).toContain(label);
       }
       expect(markup).not.toMatch(/>0\d<\/text>/);
-      // Two Company Agents, one above the other: a website for the first, a website and two SaaS for the second.
-      expect(markup.match(/>COMPANY</g)).toHaveLength(2);
+      // Two Agent Services, one above the other: a website for the first, a website and two SaaS for the second.
+      expect(markup.match(/>SERVICE</g)).toHaveLength(2);
+      expect(markup).not.toContain('>COMPANY<');
       expect(markup.match(/>WEBSITE</g)).toHaveLength(2);
-      // The two Company Agents ask each other.
+      // The two Agent Services ask each other.
       expect(markup).toContain('>A2A<');
       expect(markup.split('>POPPY<').length - 1).toBe(2);
       expect(markup).toContain('prefers-reduced-motion');
       expect(markup).not.toMatch(/<image\b/);
     });
 
-    it(`draws, in ${mode}, the same with no Company Agent: the Personal Agent to a website and two SaaS, over MCP`, () => {
-      const markup = renderToStaticMarkup(<SvgWebToAgentsMCP palette={getColorPalette('datalayer', mode)} />);
+    it(`draws, in ${mode}, the Personal Agent reaching each system in its own protocol`, () => {
+      const markup = renderToStaticMarkup(<SvgAgents1 palette={getColorPalette('datalayer', mode)} />);
       expect(markup).toMatch(/^<svg[^>]* role="img"/);
       for (const label of ['PERSONAL', 'WEBSITES', 'SAAS', 'FROM · PEOPLE VISIT EVERY SITE', 'TO · YOUR AGENT CALLS EACH SYSTEM']) {
         expect(markup).toContain(label);
       }
-      // One MCP connection per system, and nothing of the Company Agents' drawing.
-      expect(markup.split('>MCP<').length - 1).toBe(3);
-      for (const absent of ['>COMPANY<', '>POPPY<', '>A2A<']) {
-        expect(markup).not.toContain(absent);
+      // The website over HTTP, the SaaS over MCP, a Company Agent over Poppy.
+      for (const protocol of ['>HTTP<', '>MCP<', '>POPPY<']) {
+        expect(markup.split(protocol).length - 1).toBe(1);
       }
+      expect(markup.match(/>COMPANY</g)).toHaveLength(1);
+      expect(markup).not.toContain('>A2A<');
+      expect(markup).not.toMatch(/>0\d<\/text>/);
+    });
+
+    it(`draws, in ${mode}, one Agent Service in its Shield, its clients, its Administrator and its Assets`, () => {
+      const markup = renderToStaticMarkup(<SvgAgents3 palette={getColorPalette('datalayer', mode)} />);
+      expect(markup).toMatch(/^<svg[^>]* role="img"/);
+      expect(markup).toContain('>One Agent Service, behind its Shield, reached every way</title>');
+      for (const protocol of ['WEB', 'API', 'MCP', 'POPPY', 'A2A']) {
+        expect(markup).toContain(`>${protocol}<`);
+      }
+      for (const label of ['SHIELD', 'ADMINISTRATOR', 'COMPANY ASSETS', 'DOCS', 'KNOWLEDGE', 'LOGIC', 'COMPUTE']) {
+        expect(markup).toContain(`>${label}<`);
+      }
+      // No seam: the drawing is a star, not read left to right.
+      expect(markup).not.toContain('stroke-dasharray="2 4"');
       expect(markup).not.toMatch(/>0\d<\/text>/);
     });
   }

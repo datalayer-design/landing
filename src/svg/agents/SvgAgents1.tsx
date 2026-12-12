@@ -6,7 +6,7 @@
 
 /**
  * The web's traffic is moving to agents, as it does today: with no Company
- * Agent. Drawn as `SvgWebToAgents`, in the frame of the pain drawings, with no
+ * Agent. Drawn as `SvgAgents2`, in the frame of the pain drawings, with no
  * number.
  *
  * From: a person goes to every website and every SaaS themselves, one trip
@@ -29,7 +29,7 @@ const SYSTEMS: { x: number; y: number; kind: 'web' | 'saas' | 'company'; protoco
   { x: 722, y: 284, kind: 'company', protocol: 'POPPY', tag: 50 },
 ];
 
-export function SvgWebToAgentsMCP({ palette }: { palette?: ColorPalette } = {}) {
+export function SvgAgents1({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
       feature="Personal Agents"
@@ -83,4 +83,4 @@ export function SvgWebToAgentsMCP({ palette }: { palette?: ColorPalette } = {}) 
   );
 }
 
-export default SvgWebToAgentsMCP;
+export default SvgAgents1;

@@ -37,7 +37,7 @@ const COMPANIES: { x: number; y: number; places: { x: number; y: number; kind: P
   },
 ];
 
-export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
+export function SvgAgents2({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
       feature="Personal Agent & Agent Services"
@@ -116,4 +116,4 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
   );
 }
 
-export default SvgWebToAgents;
+export default SvgAgents2;
