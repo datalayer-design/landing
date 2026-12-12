@@ -11,7 +11,7 @@
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
-import { Label, MONO, Panel, wash, type PainInks } from '../pains/PainFrame';
+import { Agent, Label, MONO, Panel, wash, type PainInks } from '../pains/PainFrame';
 
 export type Place = 'web' | 'saas';
 
@@ -112,6 +112,23 @@ export function FromPeople({ ink, p }: { ink: PainInks; p: ColorPalette }) {
       </g>
       <Label x={YOU.x} y={YOU.y + 46} ink={ink.pain} size={10}>YOU</Label>
       <Label x={32} y={372} ink={ink.muted} anchor="start" size={10}>FROM · PEOPLE VISIT EVERY SITE</Label>
+    </g>
+  );
+}
+
+/** A Company Agent, on the company's own address: an agent in a window. */
+export function CompanyAgent({ x, y, ink, p }: { x: number; y: number; ink: string; p: ColorPalette }) {
+  return (
+    <g>
+      <rect x={x - 42} y={y - 46} width="84" height="88" rx="12" fill={ink} opacity={wash(p, 0.1)} />
+      <Panel x={x - 34} y={y - 38} w={68} h={72} ink={ink} p={p} strokeOpacity={0.9} rx={10} />
+      <line x1={x - 34} y1={y - 24} x2={x + 34} y2={y - 24} stroke={ink} strokeOpacity="0.55" strokeWidth="1.2" />
+      <circle cx={x - 25} cy={y - 31} r="1.8" fill={ink} opacity="0.8" />
+      <circle cx={x - 19} cy={y - 31} r="1.8" fill={ink} opacity="0.5" />
+      <rect x={x - 10} y={y - 33.5} width="34" height="5" rx="2.5" fill={ink} opacity="0.35" />
+      <Agent x={x} y={y + 5} r={19} ink={ink} p={p} halo={false} />
+      <Label x={x} y={y + 54} ink={ink} size={10}>COMPANY</Label>
+      <Label x={x} y={y + 67} ink={ink} size={10}>AGENT</Label>
     </g>
   );
 }

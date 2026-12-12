@@ -87,6 +87,9 @@ export type PainFrameProps = {
   /** What the drawing shows, in a sentence or two. */
   desc: string;
   palette?: ColorPalette;
+  /** Whether the seam runs down the middle (default), with the pain's warm wash left of it: off for a drawing
+   *  that is not read left to right. */
+  seam?: boolean;
   /** The drawing: the pain left of the seam, the answer right of it. */
   children: (kit: PainKit) => ReactNode;
 };
@@ -107,7 +110,7 @@ export const inksOf = (p: ColorPalette): PainInks => ({
  */
 export const wash = (p: ColorPalette, opacity: number): number => (p.isLight ? opacity * 0.15 : opacity);
 
-export function PainFrame({ number, feature, title, desc, palette, children }: PainFrameProps) {
+export function PainFrame({ number, feature, title, desc, palette, seam = true, children }: PainFrameProps) {
   const auto = useColorPalette();
   const p = palette ?? auto;
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
@@ -174,7 +177,8 @@ export function PainFrame({ number, feature, title, desc, palette, children }: P
       {/* Ground */}
       <rect width={PAIN_WIDTH} height={PAIN_HEIGHT} fill={p.bg} />
       <rect width={PAIN_WIDTH} height={PAIN_HEIGHT} fill={`url(#${ref('dots')})`} />
-      <rect width={PAIN_WIDTH} height={PAIN_HEIGHT} fill={`url(#${ref('wash-pain')})`} />
+      {/* No seam, no pain side: the warm wash goes with it. */}
+      {seam ? <rect width={PAIN_WIDTH} height={PAIN_HEIGHT} fill={`url(#${ref('wash-pain')})`} /> : null}
       <rect width={PAIN_WIDTH} height={PAIN_HEIGHT} fill={`url(#${ref('wash-answer')})`} />
 
       <g aria-hidden="true" filter={p.isLight ? 'url(#svgLightBoost)' : undefined}>
@@ -192,13 +196,17 @@ export function PainFrame({ number, feature, title, desc, palette, children }: P
         </text>
 
         {/* The seam, and what turns the pain into the answer. */}
-        <line x1={SEAM_X} y1="44" x2={SEAM_X} y2="356" stroke={`url(#${ref('seam')})`} strokeWidth="1" strokeDasharray="2 4" />
-        <circle cx={SEAM_X} cy="200" r="15" fill={p.bgPanel} stroke={ink.answer} strokeOpacity="0.7" strokeWidth="1.4" />
-        <path
-          className={motion.breathe}
-          d={`M${SEAM_X - 3} 193 L${SEAM_X + 4} 200 L${SEAM_X - 3} 207`}
-          fill="none" stroke={ink.answer} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
-        />
+        {seam ? (
+          <>
+            <line x1={SEAM_X} y1="44" x2={SEAM_X} y2="356" stroke={`url(#${ref('seam')})`} strokeWidth="1" strokeDasharray="2 4" />
+            <circle cx={SEAM_X} cy="200" r="15" fill={p.bgPanel} stroke={ink.answer} strokeOpacity="0.7" strokeWidth="1.4" />
+            <path
+              className={motion.breathe}
+              d={`M${SEAM_X - 3} 193 L${SEAM_X + 4} 200 L${SEAM_X - 3} 207`}
+              fill="none" stroke={ink.answer} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+            />
+          </>
+        ) : null}
 
         {children({ p, ink, motion, ref })}
       </g>
