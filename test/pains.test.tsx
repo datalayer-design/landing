@@ -121,9 +121,10 @@ describe('the web moving to agents', () => {
       for (const protocol of ['WEB', 'API', 'MCP', 'POPPY', 'A2A']) {
         expect(markup).toContain(`>${protocol}<`);
       }
-      for (const label of ['SHIELD', 'ADMINISTRATOR', 'COMPANY ASSETS', 'DOCS', 'KNOWLEDGE', 'LOGIC', 'COMPUTE']) {
+      for (const label of ['SHIELD', 'ADMINISTRATOR', 'ASSETS', 'DOCS', 'KNOWLEDGE', 'LOGIC', 'COMPUTE']) {
         expect(markup).toContain(`>${label}<`);
       }
+      expect(markup).not.toContain('COMPANY ASSETS');
       // No seam: the drawing is a star, not read left to right.
       expect(markup).not.toContain('stroke-dasharray="2 4"');
       expect(markup).not.toMatch(/>0\d<\/text>/);

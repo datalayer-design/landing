@@ -18,7 +18,7 @@
  *
  * The Agent Service stands inside its Shield, which every spoke reaches
  * first. Above the Shield, the Company Administrator, who manages the agent;
- * below it, the Company Assets it works from: docs, knowledge, logic, compute. These
+ * below it, the Assets it works from: docs, knowledge, logic, compute. These
  * three are the company's own, drawn in the Agent Service's ink; each client
  * is drawn in the ink of its protocol.
  */
@@ -100,7 +100,7 @@ function Administrator({ ink, p, motion }: { ink: string; p: ColorPalette; motio
 
 type AssetKind = 'docs' | 'knowledge' | 'logic' | 'compute';
 
-/** One of the Company Assets: its docs (a stack of pages), its knowledge (a knowledge base), its logic (a small
+/** One of the Assets: its docs (a stack of pages), its knowledge (a knowledge base), its logic (a small
  *  graph), its compute (a chip). */
 function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; ink: string; p: ColorPalette }) {
   const stroke = { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -152,7 +152,7 @@ function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; 
   );
 }
 
-/** The Company Assets: what the agent works from, four of a kind. */
+/** The Assets: what the agent works from, four of a kind. */
 function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette }) {
   const box = { x: 266, y: 332, w: 268, h: 52 };
   const cells: { kind: AssetKind; label: string }[] = [
@@ -178,7 +178,7 @@ function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette
           </g>
         );
       })}
-      <ProtocolTag x={400} y={box.y} w={118} ink={ink} p={p}>COMPANY ASSETS</ProtocolTag>
+      <ProtocolTag x={400} y={box.y} w={62} ink={ink} p={p}>ASSETS</ProtocolTag>
     </g>
   );
 }
@@ -238,7 +238,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
       palette={palette}
       seam={false}
       title="One Agent Service, behind its Shield, reached every way"
-      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Company Assets it works from: docs, knowledge, logic and compute."
+      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: docs, knowledge, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
