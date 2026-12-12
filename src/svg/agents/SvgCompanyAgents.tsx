@@ -18,7 +18,7 @@
  *
  * The Company Agent stands inside its Shield, which every spoke reaches
  * first. Above the Shield, the Company Administrator, who manages the agent;
- * below it, the Company Assets it works from: docs, knowledge, logic. These
+ * below it, the Company Assets it works from: docs, knowledge, logic, compute. These
  * three are the company's own, drawn in the Company Agent's ink; each client
  * is drawn in the ink of its protocol.
  */
@@ -98,59 +98,86 @@ function Administrator({ ink, p, motion }: { ink: string; p: ColorPalette; motio
   );
 }
 
-/** One of the Company Assets: a doc, the knowledge (a book), the logic (a small graph). */
-function Asset({ kind, x, y, ink }: { kind: 'docs' | 'knowledge' | 'logic'; x: number; y: number; ink: string }) {
+type AssetKind = 'docs' | 'knowledge' | 'logic' | 'compute';
+
+/** One of the Company Assets: its docs (a stack of pages), its knowledge (a knowledge base), its logic (a small
+ *  graph), its compute (a chip). */
+function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; ink: string; p: ColorPalette }) {
   const stroke = { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   if (kind === 'docs') {
     return (
       <g>
-        <path d={`M${x - 8} ${y - 10} h10 l6 6 v14 h-16 Z`} {...stroke} />
-        <path d={`M${x + 2} ${y - 10} v6 h6`} {...stroke} />
-        <path d={`M${x - 4} ${y + 1} h8 M${x - 4} ${y + 5} h6`} {...stroke} strokeOpacity="0.7" />
+        {/* The page behind, offset, then the page in front with its corner folded. */}
+        <path d={`M${x - 5} ${y - 12} h9 l5 5 v13`} {...stroke} strokeOpacity="0.55" />
+        <path d={`M${x - 9} ${y - 8} h9 l5 5 v14 h-14 Z`} fill={p.bgPanel} stroke={ink} strokeWidth={1.5} strokeLinejoin="round" />
+        <path d={`M${x} ${y - 8} v5 h5`} {...stroke} />
+        <path d={`M${x - 6} ${y + 2} h8 M${x - 6} ${y + 6} h5`} {...stroke} strokeOpacity="0.7" />
       </g>
     );
   }
   if (kind === 'knowledge') {
     return (
       <g>
-        <path
-          d={`M${x} ${y - 6} C${x - 3} ${y - 9} ${x - 8} ${y - 9} ${x - 11} ${y - 7} V${y + 8} C${x - 8} ${y + 6} ${x - 3} ${y + 6} ${x} ${y + 9} C${x + 3} ${y + 6} ${x + 8} ${y + 6} ${x + 11} ${y + 8} V${y - 7} C${x + 8} ${y - 9} ${x + 3} ${y - 9} ${x} ${y - 6} Z`}
-          {...stroke}
-        />
-        <line x1={x} y1={y - 6} x2={x} y2={y + 9} {...stroke} strokeOpacity="0.7" />
+        {/* A knowledge base: three layers of one cylinder. */}
+        <ellipse cx={x} cy={y - 7} rx="10" ry="3.6" {...stroke} />
+        <path d={`M${x - 10} ${y - 7} V${y + 7} A10 3.6 0 0 0 ${x + 10} ${y + 7} V${y - 7}`} {...stroke} />
+        <path d={`M${x - 10} ${y} A10 3.6 0 0 0 ${x + 10} ${y}`} {...stroke} strokeOpacity="0.7" />
+        <circle cx={x + 6} cy={y - 7} r="1.2" fill={ink} />
+      </g>
+    );
+  }
+  if (kind === 'logic') {
+    return (
+      <g>
+        <path d={`M${x - 8} ${y - 6} L${x} ${y + 7} L${x + 8} ${y - 6} M${x - 8} ${y - 6} H${x + 8}`} {...stroke} strokeOpacity="0.7" />
+        <circle cx={x - 8} cy={y - 6} r="3" fill={ink} />
+        <circle cx={x + 8} cy={y - 6} r="3" fill={ink} />
+        <rect x={x - 3.2} y={y + 3.8} width="6.4" height="6.4" rx="1.2" transform={`rotate(45 ${x} ${y + 7})`} fill={ink} />
       </g>
     );
   }
   return (
     <g>
-      <path d={`M${x - 8} ${y - 6} L${x} ${y + 7} L${x + 8} ${y - 6} M${x - 8} ${y - 6} H${x + 8}`} {...stroke} strokeOpacity="0.7" />
-      <circle cx={x - 8} cy={y - 6} r="3" fill={ink} />
-      <circle cx={x + 8} cy={y - 6} r="3" fill={ink} />
-      <rect x={x - 3.2} y={y + 3.8} width="6.4" height="6.4" rx="1.2" transform={`rotate(45 ${x} ${y + 7})`} fill={ink} />
+      {/* A chip: its die, its core, three pins a side. */}
+      {[-4.5, 0, 4.5].map(d => (
+        <path
+          key={d}
+          d={`M${x + d} ${y - 11} v3 M${x + d} ${y + 8} v3 M${x - 11} ${y + d} h3 M${x + 8} ${y + d} h3`}
+          {...stroke} strokeWidth={1.3}
+        />
+      ))}
+      <rect x={x - 8} y={y - 8} width="16" height="16" rx="2.5" {...stroke} />
+      <rect x={x - 3.5} y={y - 3.5} width="7" height="7" rx="1" fill={ink} />
     </g>
   );
 }
 
-/** The Company Assets: what the agent works from, three of a kind. */
+/** The Company Assets: what the agent works from, four of a kind. */
 function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette }) {
-  const box = { x: 296, y: 332, w: 208, h: 52 };
-  const cells: { kind: 'docs' | 'knowledge' | 'logic'; x: number; label: string }[] = [
-    { kind: 'docs', x: 336, label: 'DOCS' },
-    { kind: 'knowledge', x: 400, label: 'KNOWLEDGE' },
-    { kind: 'logic', x: 464, label: 'LOGIC' },
+  const box = { x: 266, y: 332, w: 268, h: 52 };
+  const cells: { kind: AssetKind; label: string }[] = [
+    { kind: 'docs', label: 'DOCS' },
+    { kind: 'knowledge', label: 'KNOWLEDGE' },
+    { kind: 'logic', label: 'LOGIC' },
+    { kind: 'compute', label: 'COMPUTE' },
   ];
+  const cell = box.w / cells.length;
   return (
     <g>
       <rect x={box.x - 6} y={box.y - 6} width={box.w + 12} height={box.h + 12} rx="12" fill={ink} opacity={wash(p, 0.08)} />
       <Panel x={box.x} y={box.y} w={box.w} h={box.h} ink={ink} p={p} strokeOpacity={0.9} rx={10} />
-      {cells.map(c => (
-        <g key={c.kind}>
-          <Asset kind={c.kind} x={c.x} y={box.y + 22} ink={ink} />
-          <Label x={c.x} y={box.y + 45} ink={muted} size={8}>{c.label}</Label>
-        </g>
-      ))}
-      <line x1={368} y1={box.y + 12} x2={368} y2={box.y + 46} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
-      <line x1={432} y1={box.y + 12} x2={432} y2={box.y + 46} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
+      {cells.map((c, i) => {
+        const x = box.x + cell * (i + 0.5);
+        return (
+          <g key={c.kind}>
+            <Asset kind={c.kind} x={x} y={box.y + 23} ink={ink} p={p} />
+            <Label x={x} y={box.y + 45} ink={muted} size={8}>{c.label}</Label>
+            {i > 0 ? (
+              <line x1={box.x + cell * i} y1={box.y + 12} x2={box.x + cell * i} y2={box.y + 46} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
+            ) : null}
+          </g>
+        );
+      })}
       <ProtocolTag x={400} y={box.y} w={118} ink={ink} p={p}>COMPANY ASSETS</ProtocolTag>
     </g>
   );
@@ -211,7 +238,7 @@ export function SvgCompanyAgents({ palette }: { palette?: ColorPalette } = {}) {
       palette={palette}
       seam={false}
       title="One Company Agent, behind its Shield, reached every way"
-      desc="A Company Agent at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Company Assets it works from: docs, knowledge and logic."
+      desc="A Company Agent at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Company Assets it works from: docs, knowledge, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
