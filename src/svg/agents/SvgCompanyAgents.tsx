@@ -15,6 +15,12 @@
  * - MCP: another agent, using it as an MCP server;
  * - POPPY: a Personal Agent, with its person behind it;
  * - A2A: another Company Agent.
+ *
+ * The Company Agent stands inside its Shield, which every spoke reaches
+ * first. Above the Shield, the Company Administrator, who manages the agent;
+ * below it, the Company Assets it works from: docs, knowledge, logic. These
+ * three are the company's own, drawn in the Company Agent's ink; each client
+ * is drawn in the ink of its protocol.
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
@@ -23,9 +29,132 @@ import { CompanyAgent, Person, ProtocolTag } from './parts';
 
 type Point = { x: number; y: number };
 
-/** The Company Agent at the centre, and the half size of its window, where the spokes end. */
-const CENTER: Point = { x: 400, y: 186 };
-const HALF = { w: 44, h: 48 };
+/** The Company Agent at the centre. */
+const CENTER: Point = { x: 400, y: 196 };
+
+/** Its Shield: half its width, the crest at its top, where its sides end, its tip. */
+const SHIELD = { x: 400, w: 78, top: 112, side: 228, tip: 306 };
+
+/** The Shield's outline: a crest rising to the middle, straight sides, a tip. */
+function shieldPath(): string {
+  const { x, w, top, side, tip } = SHIELD;
+  return [
+    `M${x - w} ${top + 12}`,
+    `C${x - w / 2} ${top + 12} ${x - 16} ${top + 6} ${x} ${top}`,
+    `C${x + 16} ${top + 6} ${x + w / 2} ${top + 12} ${x + w} ${top + 12}`,
+    `L${x + w} ${side}`,
+    `C${x + w} ${side + 38} ${x + 34} ${tip - 18} ${x} ${tip}`,
+    `C${x - 34} ${tip - 18} ${x - w} ${side + 38} ${x - w} ${side}`,
+    'Z',
+  ].join(' ');
+}
+
+/** A tiny gear: the Administrator's mark. */
+function Gear({ x, y, ink, p }: { x: number; y: number; ink: string; p: ColorPalette }) {
+  return (
+    <g>
+      <circle cx={x} cy={y} r="8" fill={p.bgPanel} stroke={ink} strokeWidth="1.3" />
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4;
+        return (
+          <line
+            key={i}
+            x1={x + Math.cos(a) * 3.4} y1={y + Math.sin(a) * 3.4}
+            x2={x + Math.cos(a) * 5.4} y2={y + Math.sin(a) * 5.4}
+            stroke={ink} strokeWidth="1.6" strokeLinecap="round"
+          />
+        );
+      })}
+      <circle cx={x} cy={y} r="2.6" fill="none" stroke={ink} strokeWidth="1.3" />
+    </g>
+  );
+}
+
+/** The Company Administrator: a person with a gear, and the controls they set. */
+function Administrator({ ink, p, motion }: { ink: string; p: ColorPalette; motion: string }) {
+  const box = { x: 332, y: 32, w: 136, h: 54 };
+  const person = { x: 368, y: 63 };
+  return (
+    <g>
+      <rect x={box.x - 6} y={box.y - 6} width={box.w + 12} height={box.h + 12} rx="12" fill={ink} opacity={wash(p, 0.08)} />
+      <Panel x={box.x} y={box.y} w={box.w} h={box.h} ink={ink} p={p} strokeOpacity={0.9} rx={10} />
+      <Person x={person.x} y={person.y} r={15} ink={ink} p={p} />
+      <Gear x={person.x + 13} y={person.y + 11} ink={ink} p={p} />
+      {/* The controls: three sliders, each set somewhere of its own. */}
+      {[0.7, 0.3, 0.55].map((at, i) => {
+        const y = box.y + 22 + i * 9;
+        const x0 = 400;
+        const x1 = 452;
+        return (
+          <g key={i}>
+            <line x1={x0} y1={y} x2={x1} y2={y} stroke={ink} strokeOpacity="0.45" strokeWidth="1.6" strokeLinecap="round" />
+            <line x1={x0} y1={y} x2={x0 + (x1 - x0) * at} y2={y} stroke={ink} strokeWidth="1.6" strokeLinecap="round" />
+            <circle className={i === 1 ? motion : undefined} cx={x0 + (x1 - x0) * at} cy={y} r="2.8" fill={p.bgPanel} stroke={ink} strokeWidth="1.4" />
+          </g>
+        );
+      })}
+      <ProtocolTag x={400} y={box.y} w={104} ink={ink} p={p}>ADMINISTRATOR</ProtocolTag>
+    </g>
+  );
+}
+
+/** One of the Company Assets: a doc, the knowledge (a book), the logic (a small graph). */
+function Asset({ kind, x, y, ink }: { kind: 'docs' | 'knowledge' | 'logic'; x: number; y: number; ink: string }) {
+  const stroke = { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (kind === 'docs') {
+    return (
+      <g>
+        <path d={`M${x - 8} ${y - 10} h10 l6 6 v14 h-16 Z`} {...stroke} />
+        <path d={`M${x + 2} ${y - 10} v6 h6`} {...stroke} />
+        <path d={`M${x - 4} ${y + 1} h8 M${x - 4} ${y + 5} h6`} {...stroke} strokeOpacity="0.7" />
+      </g>
+    );
+  }
+  if (kind === 'knowledge') {
+    return (
+      <g>
+        <path
+          d={`M${x} ${y - 6} C${x - 3} ${y - 9} ${x - 8} ${y - 9} ${x - 11} ${y - 7} V${y + 8} C${x - 8} ${y + 6} ${x - 3} ${y + 6} ${x} ${y + 9} C${x + 3} ${y + 6} ${x + 8} ${y + 6} ${x + 11} ${y + 8} V${y - 7} C${x + 8} ${y - 9} ${x + 3} ${y - 9} ${x} ${y - 6} Z`}
+          {...stroke}
+        />
+        <line x1={x} y1={y - 6} x2={x} y2={y + 9} {...stroke} strokeOpacity="0.7" />
+      </g>
+    );
+  }
+  return (
+    <g>
+      <path d={`M${x - 8} ${y - 6} L${x} ${y + 7} L${x + 8} ${y - 6} M${x - 8} ${y - 6} H${x + 8}`} {...stroke} strokeOpacity="0.7" />
+      <circle cx={x - 8} cy={y - 6} r="3" fill={ink} />
+      <circle cx={x + 8} cy={y - 6} r="3" fill={ink} />
+      <rect x={x - 3.2} y={y + 3.8} width="6.4" height="6.4" rx="1.2" transform={`rotate(45 ${x} ${y + 7})`} fill={ink} />
+    </g>
+  );
+}
+
+/** The Company Assets: what the agent works from, three of a kind. */
+function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette }) {
+  const box = { x: 296, y: 332, w: 208, h: 52 };
+  const cells: { kind: 'docs' | 'knowledge' | 'logic'; x: number; label: string }[] = [
+    { kind: 'docs', x: 336, label: 'DOCS' },
+    { kind: 'knowledge', x: 400, label: 'KNOWLEDGE' },
+    { kind: 'logic', x: 464, label: 'LOGIC' },
+  ];
+  return (
+    <g>
+      <rect x={box.x - 6} y={box.y - 6} width={box.w + 12} height={box.h + 12} rx="12" fill={ink} opacity={wash(p, 0.08)} />
+      <Panel x={box.x} y={box.y} w={box.w} h={box.h} ink={ink} p={p} strokeOpacity={0.9} rx={10} />
+      {cells.map(c => (
+        <g key={c.kind}>
+          <Asset kind={c.kind} x={c.x} y={box.y + 22} ink={ink} />
+          <Label x={c.x} y={box.y + 45} ink={muted} size={8}>{c.label}</Label>
+        </g>
+      ))}
+      <line x1={368} y1={box.y + 12} x2={368} y2={box.y + 46} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
+      <line x1={432} y1={box.y + 12} x2={432} y2={box.y + 46} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
+      <ProtocolTag x={400} y={box.y} w={118} ink={ink} p={p}>COMPANY ASSETS</ProtocolTag>
+    </g>
+  );
+}
 
 /** A machine: a server of two units, each with its lights. */
 function Machine({ x, y, ink, p }: { x: number; y: number; ink: string; p: ColorPalette }) {
@@ -45,12 +174,12 @@ function Machine({ x, y, ink, p }: { x: number; y: number; ink: string; p: Color
   );
 }
 
-/** A spoke's ends: from the client's edge to the edge of the centre's window. */
+/** A spoke's ends: from the client's edge to the side of the Shield, where everything reaching the agent arrives. */
 function spoke(from: Point, reach: number): { a: Point; b: Point } {
   const dx = CENTER.x - from.x;
   const dy = CENTER.y - from.y;
   const len = Math.hypot(dx, dy);
-  const t = Math.min(HALF.w / Math.abs(dx || 1e-6), HALF.h / Math.abs(dy || 1e-6));
+  const t = SHIELD.w / Math.abs(dx || 1e-6);
   return {
     a: { x: from.x + (dx / len) * reach, y: from.y + (dy / len) * reach },
     b: { x: CENTER.x - dx * t, y: CENTER.y - dy * t },
@@ -81,10 +210,10 @@ export function SvgCompanyAgents({ palette }: { palette?: ColorPalette } = {}) {
       feature="Company Agents"
       palette={palette}
       seam={false}
-      title="One Company Agent, reached every way"
-      desc="A Company Agent at the centre, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A."
+      title="One Company Agent, behind its Shield, reached every way"
+      desc="A Company Agent at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Company Assets it works from: docs, knowledge and logic."
     >
-      {({ p, ink, motion }) => {
+      {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
           web: ink.fourth,
           api: ink.third,
@@ -92,10 +221,23 @@ export function SvgCompanyAgents({ palette }: { palette?: ColorPalette } = {}) {
           poppy: ink.answer,
           a2a: ink.ask,
         };
+        const company = ink.second;
         const personal = CLIENTS.find(c => c.key === 'poppy')!.at;
         const owner = { x: personal.x + 82, y: personal.y };
+        const shield = shieldPath();
+        const middle = (SHIELD.top + SHIELD.tip) / 2;
+        /* The company's own links: the Administrator down to the Shield, the Shield down to its Assets. */
+        const manages = `M400 86 L400 ${SHIELD.top - 9}`;
+        const uses = `M400 ${SHIELD.tip + 2} L400 324`;
         return (
           <g>
+            <defs>
+              <linearGradient id={ref('shield')} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={company} stopOpacity={p.isLight ? 0.05 : 0.18} />
+                <stop offset="100%" stopColor={company} stopOpacity={p.isLight ? 0.01 : 0.03} />
+              </linearGradient>
+            </defs>
+
             {/* ── The spokes, under everything: both ways, the protocol on each ── */}
             {CLIENTS.map((c, i) => {
               const { a, b } = spoke(c.at, c.reach);
@@ -152,11 +294,30 @@ export function SvgCompanyAgents({ palette }: { palette?: ColorPalette } = {}) {
             {/* Another Company Agent. */}
             <CompanyAgent x={CLIENTS[4].at.x} y={CLIENTS[4].at.y} ink={inks.a2a} p={p} />
 
-            {/* ── The centre: the Company Agent everyone reaches ── */}
-            <circle cx={CENTER.x} cy={CENTER.y} r="78" fill={ink.second} opacity={wash(p, 0.07)} />
-            <CompanyAgent x={CENTER.x} y={CENTER.y} ink={ink.second} p={p} />
+            {/* ── The company's own: its Administrator, its Shield and its agent, its Assets ── */}
+            <path d={manages} stroke={company} strokeOpacity="0.8" strokeWidth="2" strokeDasharray="3 4" strokeLinecap="round" className={motion.march} />
+            <path d={`M395 ${SHIELD.top - 15} l5 6 l5 -6`} fill="none" stroke={company} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            <circle className={motion.travel} r="2.8" fill={company} style={{ offsetPath: `path('${manages}')`, animationDelay: '-0.6s' }} />
+            <Label x={410} y={SHIELD.top - 14} ink={ink.muted} anchor="start" size={8}>MANAGES</Label>
 
-            <Label x={CENTER.x} y={372} ink={ink.second} size={10}>ONE AGENT · EVERY CLIENT · ITS OWN PROTOCOL</Label>
+            <path d={uses} stroke={company} strokeOpacity="0.8" strokeWidth="2" strokeDasharray="3 4" strokeLinecap="round" className={motion.march} />
+            <circle className={motion.travel} r="2.8" fill={company} style={{ offsetPath: `path('M400 324 L400 ${SHIELD.tip + 2}')`, animationDelay: '-1.2s' }} />
+            <Label x={410} y={320} ink={ink.muted} anchor="start" size={8}>WORKS FROM</Label>
+
+            <Administrator ink={company} p={p} motion={motion.breathe} />
+            <Assets ink={company} muted={ink.muted} p={p} />
+
+            {/* The Shield: everything reaching the agent arrives at its edge first. */}
+            <path d={shield} fill={p.bg} />
+            <path d={shield} fill={`url(#${ref('shield')})`} stroke={company} strokeOpacity="0.9" strokeWidth="2" strokeLinejoin="round" />
+            <path
+              d={shield}
+              className={motion.breathe}
+              transform={`translate(${SHIELD.x} ${middle}) scale(0.9) translate(${-SHIELD.x} ${-middle})`}
+              fill="none" stroke={company} strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="2 5" strokeLinecap="round"
+            />
+            <CompanyAgent x={CENTER.x} y={CENTER.y} ink={company} p={p} />
+            <ProtocolTag x={SHIELD.x} y={SHIELD.top + 2} w={62} ink={company} p={p}>SHIELD</ProtocolTag>
           </g>
         );
       }}
