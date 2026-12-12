@@ -224,10 +224,10 @@ type Client = {
 };
 
 const CLIENTS: Client[] = [
-  { key: 'web', protocol: 'WEB', tag: 38, at: { x: 126, y: 96 }, reach: 30 },
+  { key: 'web', protocol: 'WEB', tag: 38, at: { x: 674, y: 96 }, reach: 30 },
   { key: 'api', protocol: 'API', tag: 34, at: { x: 126, y: 200 }, reach: 30 },
   { key: 'mcp', protocol: 'MCP', tag: 36, at: { x: 126, y: 304 }, reach: 30 },
-  { key: 'poppy', protocol: 'POPPY', tag: 50, at: { x: 628, y: 106 }, reach: 30 },
+  { key: 'poppy', protocol: 'POPPY', tag: 50, at: { x: 172, y: 106 }, reach: 30 },
   { key: 'a2a', protocol: 'A2A', tag: 36, at: { x: 670, y: 280 }, reach: 50 },
 ];
 
@@ -250,7 +250,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
         };
         const company = ink.second;
         const personal = CLIENTS.find(c => c.key === 'poppy')!.at;
-        const owner = { x: personal.x + 82, y: personal.y };
+        const owner = { x: personal.x - 82, y: personal.y };
         const shield = shieldPath();
         const middle = (SHIELD.top + SHIELD.tip) / 2;
         /* The company's own links: the Administrator down to the Shield, the Shield down to its Assets. */
@@ -310,8 +310,8 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
               );
             })()}
 
-            {/* The Personal Agent, and the person it works for, behind it. */}
-            <path d={`M${personal.x + 26} ${personal.y} L${owner.x - 20} ${owner.y}`} stroke={inks.web} strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
+            {/* The Personal Agent, on the left, and the person it works for, behind it (swapped with the web's user, the user, 12 December 2026). */}
+            <path d={`M${personal.x - 26} ${personal.y} L${owner.x + 20} ${owner.y}`} stroke={inks.web} strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
             <Agent x={personal.x} y={personal.y} r={24} ink={inks.poppy} p={p} />
             <Label x={personal.x} y={personal.y + 44} ink={inks.poppy} size={10}>PERSONAL</Label>
             <Label x={personal.x} y={personal.y + 57} ink={inks.poppy} size={10}>AGENT</Label>
