@@ -9,26 +9,26 @@
  * drawings with no number, no seam and no "from" half: the whole width is the
  * agents'.
  *
- * The person asks their Personal Agent, which asks two Agent Services: the
+ * The person asks their Personal Agent, which asks two Company Agents: the
  * first goes to its one website, the second to its website and its two SaaS.
- * The two Agent Services also ask each other.
+ * The two Company Agents also ask each other.
  *
  * Each link between agents carries the name of its protocol, on a tag set on
- * the line: Poppy between the Personal Agent and an Agent Service, A2A between
- * the two Agent Services.
+ * the line: Poppy between the Personal Agent and a Company Agent, A2A between
+ * the two Company Agents.
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
 import { Agent, Label, PainFrame } from '../pains/PainFrame';
 import { CompanyAgent, Person, PlaceTile, ProtocolTag, type Place } from './parts';
 
-/* ── The person, their agent, two Agent Services, then each one's places, across the whole width ── */
+/* ── The person, their agent, two Company Agents, then each one's places, across the whole width ── */
 const USER = { x: 110, y: 194 };
 const PERSONAL = { x: 236, y: 194 };
 /** The radii of the person and of their agent. */
 const USER_R = 24;
 const PERSONAL_R = 30;
-/** Two Agent Services, one above the other: the first has one website, the second a website and two SaaS. */
+/** Two Company Agents, one above the other: the first has one website, the second a website and two SaaS. */
 const COMPANIES: { x: number; y: number; places: { x: number; y: number; kind: Place }[] }[] = [
   { x: 486, y: 108, places: [{ x: 704, y: 108, kind: 'web' }] },
   {
@@ -43,11 +43,11 @@ const COMPANIES: { x: number; y: number; places: { x: number; y: number; kind: P
 export function SvgAgents2({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
-      feature="Personal Agent & Agent Services"
+      feature="Personal Agent & Company Agents"
       palette={palette}
       title="The web's traffic is moving to agents"
       seam={false}
-      desc="A person asks their Personal Agent, which asks two Agent Services: the first goes to its website, the second to its website and its two SaaS. The Personal Agent and each Agent Service speak Poppy; the two Agent Services also ask each other, in A2A."
+      desc="A person asks their Personal Agent, which asks two Company Agents: the first goes to its website, the second to its website and its two SaaS. The Personal Agent and each Company Agent speak Poppy; the two Company Agents also ask each other, in A2A."
     >
       {({ p, ink, motion }) => {
         const inks = [ink.second, ink.third];
@@ -78,7 +78,7 @@ export function SvgAgents2({ palette }: { palette?: ColorPalette } = {}) {
                 </g>
               );
             })}
-            {/* The two Agent Services also ask each other, agent to agent. */}
+            {/* The two Company Agents also ask each other, agent to agent. */}
             {(() => {
               const [first, second] = COMPANIES;
               const LINK = 30;
@@ -98,7 +98,7 @@ export function SvgAgents2({ palette }: { palette?: ColorPalette } = {}) {
                 {c.places.map((t, j) => (
                   <PlaceTile key={j} kind={t.kind} x={t.x} y={t.y} ink={inks[i]} p={p} />
                 ))}
-                <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} label={['AGENT', 'SERVICE']} />
+                <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} />
               </g>
             ))}
             <Label x={704} y={78} ink={ink.second} size={10}>WEBSITE</Label>

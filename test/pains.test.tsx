@@ -74,7 +74,7 @@ describe('the web moving to agents', () => {
   });
 
   for (const mode of ['light', 'dark'] as const) {
-    it(`draws, in ${mode}, across the whole width, the person, their agent and two Agent Services, with no pain number`, () => {
+    it(`draws, in ${mode}, across the whole width, the person, their agent and two Company Agents, with no pain number`, () => {
       const palette = getColorPalette('datalayer', mode);
       const markup = renderToStaticMarkup(<SvgAgents2 palette={palette} />);
       expect(markup).toMatch(/^<svg[^>]* role="img"/);
@@ -88,11 +88,11 @@ describe('the web moving to agents', () => {
       }
       expect(markup).not.toContain('stroke-dasharray="2 4"');
       expect(markup).not.toMatch(/>0\d<\/text>/);
-      // Two Agent Services, one above the other: a website for the first, a website and two SaaS for the second.
-      expect(markup.match(/>SERVICE</g)).toHaveLength(2);
-      expect(markup).not.toContain('>COMPANY<');
+      // Two Company Agents, one above the other: a website for the first, a website and two SaaS for the second.
+      expect(markup.match(/>COMPANY</g)).toHaveLength(2);
+      expect(markup).not.toContain('>SERVICE<');
       expect(markup.match(/>WEBSITE</g)).toHaveLength(2);
-      // The two Agent Services ask each other.
+      // The two Company Agents ask each other.
       expect(markup).toContain('>A2A<');
       expect(markup.split('>POPPY<').length - 1).toBe(2);
       expect(markup).toContain('prefers-reduced-motion');
