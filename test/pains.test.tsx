@@ -121,7 +121,7 @@ describe('the web moving to agents', () => {
       for (const protocol of ['WEB', 'API', 'MCP', 'POPPY', 'A2A']) {
         expect(markup).toContain(`>${protocol}<`);
       }
-      for (const label of ['SHIELD', 'ADMINISTRATOR', 'ASSETS', 'ARTIFACTS', 'KNOWLEDGE', 'LOGIC', 'COMPUTE']) {
+      for (const label of ['SHIELD', 'ADMINISTRATOR', 'ASSETS', 'WEB', 'ARTIFACTS', 'LOGIC', 'COMPUTE']) {
         expect(markup).toContain(`>${label}<`);
       }
       expect(markup).not.toContain('COMPANY ASSETS');

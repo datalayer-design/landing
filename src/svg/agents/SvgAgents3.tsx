@@ -18,7 +18,7 @@
  *
  * The Agent Service stands inside its Shield, which every spoke reaches
  * first. Above the Shield, the Company Administrator, who manages the agent;
- * below it, the Assets it works from: artifacts, knowledge, logic, compute. These
+ * below it, the Assets it works from: web, artifacts, logic, compute. These
  * three are the company's own, drawn in the Agent Service's ink; each client
  * is drawn in the ink of its protocol.
  */
@@ -98,10 +98,10 @@ function Administrator({ ink, p, motion }: { ink: string; p: ColorPalette; motio
   );
 }
 
-type AssetKind = 'artifacts' | 'knowledge' | 'logic' | 'compute';
+type AssetKind = 'web' | 'artifacts' | 'logic' | 'compute';
 
-/** One of the Assets: its artifacts (a stack of pages), its knowledge (a knowledge base), its logic (a small
- *  graph), its compute (a chip). */
+/** One of the Assets: its web (a globe), its artifacts (a stack of pages), its logic (a small graph), its
+ *  compute (a chip). */
 function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; ink: string; p: ColorPalette }) {
   const stroke = { fill: 'none', stroke: ink, strokeWidth: 1.5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   if (kind === 'artifacts') {
@@ -115,14 +115,14 @@ function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; 
       </g>
     );
   }
-  if (kind === 'knowledge') {
+  if (kind === 'web') {
     return (
       <g>
-        {/* A knowledge base: three layers of one cylinder. */}
-        <ellipse cx={x} cy={y - 7} rx="10" ry="3.6" {...stroke} />
-        <path d={`M${x - 10} ${y - 7} V${y + 7} A10 3.6 0 0 0 ${x + 10} ${y + 7} V${y - 7}`} {...stroke} />
-        <path d={`M${x - 10} ${y} A10 3.6 0 0 0 ${x + 10} ${y}`} {...stroke} strokeOpacity="0.7" />
-        <circle cx={x + 6} cy={y - 7} r="1.2" fill={ink} />
+        {/* A globe: its rim, a meridian, its equator and two parallels. */}
+        <circle cx={x} cy={y} r="10" {...stroke} />
+        <ellipse cx={x} cy={y} rx="4.4" ry="10" {...stroke} strokeOpacity="0.8" />
+        <path d={`M${x - 10} ${y} H${x + 10}`} {...stroke} strokeOpacity="0.8" />
+        <path d={`M${x - 8.4} ${y - 5.2} H${x + 8.4} M${x - 8.4} ${y + 5.2} H${x + 8.4}`} {...stroke} strokeOpacity="0.55" />
       </g>
     );
   }
@@ -152,12 +152,15 @@ function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; 
   );
 }
 
+/** What the web of the Assets is: the sites the agent reads and writes. */
+const WEB_DETAILS = ['REACT.JS', 'WORDPRESS', 'DOCS'];
+
 /** The Assets: what the agent works from, four of a kind. */
 function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette }) {
   const box = { x: 266, y: 332, w: 268, h: 52 };
   const cells: { kind: AssetKind; label: string }[] = [
+    { kind: 'web', label: 'WEB' },
     { kind: 'artifacts', label: 'ARTIFACTS' },
-    { kind: 'knowledge', label: 'KNOWLEDGE' },
     { kind: 'logic', label: 'LOGIC' },
     { kind: 'compute', label: 'COMPUTE' },
   ];
@@ -179,6 +182,13 @@ function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette
         );
       })}
       <ProtocolTag x={400} y={box.y} w={62} ink={ink} p={p}>ASSETS</ProtocolTag>
+
+      {/* The web it works from, out of its own cell: the sites it reads and writes. */}
+      <path d={`M${box.x - 10} ${box.y + 23} H${box.x - 34}`} stroke={ink} strokeOpacity="0.8" strokeWidth="1.5" strokeLinecap="round" />
+      <path d={`M${box.x - 29} ${box.y + 19} L${box.x - 34} ${box.y + 23} L${box.x - 29} ${box.y + 27}`} fill="none" stroke={ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      {WEB_DETAILS.map((d, i) => (
+        <Label key={d} x={box.x - 40} y={box.y + 14 + i * 11} ink={muted} anchor="end" size={8}>{d}</Label>
+      ))}
     </g>
   );
 }
@@ -250,7 +260,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
       palette={palette}
       seam={false}
       title="One Agent Service, behind its Shield, reached every way"
-      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP and TAP at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: artifacts, knowledge, logic and compute."
+      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP and TAP at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: the web (React.js, WordPress, docs), artifacts, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
