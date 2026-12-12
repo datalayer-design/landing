@@ -22,7 +22,7 @@ export const DATALAYER_SVG_GALLERY = [
   'SvgPainTrustCompliance',
   'SvgWebToAgents',
   'SvgWebToAgentsMCP',
-  'SvgServiceAgents',
+  'SvgAgentService',
   'SvgVSCodeExtension',
   'SvgBlogHero',
   'SvgPricingHero',

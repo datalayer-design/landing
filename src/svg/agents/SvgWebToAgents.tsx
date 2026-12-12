@@ -94,7 +94,7 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
                 {c.places.map((t, j) => (
                   <PlaceTile key={j} kind={t.kind} x={t.x} y={t.y} ink={inks[i]} p={p} />
                 ))}
-                <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} name="SERVICE" />
+                <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} label={['SERVICE', 'AGENT']} />
               </g>
             ))}
             <Label x={770} y={80} ink={ink.second} anchor="end" size={10}>WEBSITE</Label>

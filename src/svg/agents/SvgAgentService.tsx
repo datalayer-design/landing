@@ -5,7 +5,7 @@
  */
 
 /**
- * One Service Agent, and everyone who reaches it: a star with the agent at
+ * One Agent Service, and everyone who reaches it: a star with the agent at
  * its centre and one spoke per client, each spoke tagged with the protocol it
  * speaks. Drawn in the frame of the pain drawings, without the seam: it is
  * not read left to right.
@@ -16,10 +16,10 @@
  * - POPPY: a Personal Agent, with its person behind it;
  * - A2A: another Company Agent.
  *
- * The Service Agent stands inside its Shield, which every spoke reaches
+ * The Agent Service stands inside its Shield, which every spoke reaches
  * first. Above the Shield, the Company Administrator, who manages the agent;
  * below it, the Company Assets it works from: docs, knowledge, logic, compute. These
- * three are the company's own, drawn in the Service Agent's ink; each client
+ * three are the company's own, drawn in the Agent Service's ink; each client
  * is drawn in the ink of its protocol.
  */
 
@@ -29,7 +29,7 @@ import { CompanyAgent, Person, ProtocolTag } from './parts';
 
 type Point = { x: number; y: number };
 
-/** The Service Agent at the centre. */
+/** The Agent Service at the centre. */
 const CENTER: Point = { x: 400, y: 196 };
 
 /** Its Shield: half its width, the crest at its top, where its sides end, its tip. */
@@ -231,14 +231,14 @@ const CLIENTS: Client[] = [
   { key: 'a2a', protocol: 'A2A', tag: 36, at: { x: 670, y: 280 }, reach: 50 },
 ];
 
-export function SvgServiceAgents({ palette }: { palette?: ColorPalette } = {}) {
+export function SvgAgentService({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
-      feature="Service Agents"
+      feature="Agent Service"
       palette={palette}
       seam={false}
-      title="One Service Agent, behind its Shield, reached every way"
-      desc="A Service Agent at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Company Assets it works from: docs, knowledge, logic and compute."
+      title="One Agent Service, behind its Shield, reached every way"
+      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Company Assets it works from: docs, knowledge, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
@@ -343,7 +343,7 @@ export function SvgServiceAgents({ palette }: { palette?: ColorPalette } = {}) {
               transform={`translate(${SHIELD.x} ${middle}) scale(0.9) translate(${-SHIELD.x} ${-middle})`}
               fill="none" stroke={company} strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="2 5" strokeLinecap="round"
             />
-            <CompanyAgent x={CENTER.x} y={CENTER.y} ink={company} p={p} name="SERVICE" />
+            <CompanyAgent x={CENTER.x} y={CENTER.y} ink={company} p={p} label={['AGENT', 'SERVICE']} />
             <ProtocolTag x={SHIELD.x} y={SHIELD.top + 2} w={62} ink={company} p={p}>SHIELD</ProtocolTag>
           </g>
         );
@@ -352,4 +352,4 @@ export function SvgServiceAgents({ palette }: { palette?: ColorPalette } = {}) {
   );
 }
 
-export default SvgServiceAgents;
+export default SvgAgentService;

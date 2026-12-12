@@ -9,11 +9,11 @@
  * The gallery lists them under Agents.
  */
 
-import { SvgServiceAgents } from './SvgServiceAgents';
+import { SvgAgentService } from './SvgAgentService';
 import { SvgWebToAgents } from './SvgWebToAgents';
 import { SvgWebToAgentsMCP } from './SvgWebToAgentsMCP';
 
-export { SvgServiceAgents, SvgWebToAgents, SvgWebToAgentsMCP };
+export { SvgAgentService, SvgWebToAgents, SvgWebToAgentsMCP };
 
 /** The names the gallery lists under Agents. */
-export const AGENTS_SVG_NAMES: readonly string[] = ['SvgWebToAgents', 'SvgWebToAgentsMCP', 'SvgServiceAgents'];
+export const AGENTS_SVG_NAMES: readonly string[] = ['SvgWebToAgents', 'SvgWebToAgentsMCP', 'SvgAgentService'];
