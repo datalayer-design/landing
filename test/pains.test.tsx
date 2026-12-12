@@ -74,14 +74,19 @@ describe('the web moving to agents', () => {
   });
 
   for (const mode of ['light', 'dark'] as const) {
-    it(`draws, in ${mode}, the person, their agent and two Agent Services, with no pain number`, () => {
+    it(`draws, in ${mode}, across the whole width, the person, their agent and two Agent Services, with no pain number`, () => {
       const palette = getColorPalette('datalayer', mode);
       const markup = renderToStaticMarkup(<SvgAgents2 palette={palette} />);
       expect(markup).toMatch(/^<svg[^>]* role="img"/);
       expect(markup).toContain(`>The web&#x27;s traffic is moving to agents</title>`);
-      for (const label of ['PERSONAL', 'WEBSITES', 'SAAS', 'FROM · PEOPLE VISIT EVERY SITE', 'TO · AGENTS ASK AGENTS']) {
+      for (const label of ['PERSONAL', 'WEBSITE', 'SAAS', 'AGENTS ASK AGENTS']) {
         expect(markup).toContain(label);
       }
+      // No "from" half: no person visiting every site, no seam.
+      for (const absent of ['FROM · PEOPLE VISIT EVERY SITE', 'WEBSITES', '×5']) {
+        expect(markup).not.toContain(absent);
+      }
+      expect(markup).not.toContain('stroke-dasharray="2 4"');
       expect(markup).not.toMatch(/>0\d<\/text>/);
       // Two Agent Services, one above the other: a website for the first, a website and two SaaS for the second.
       expect(markup.match(/>SERVICE</g)).toHaveLength(2);
