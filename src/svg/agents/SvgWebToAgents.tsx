@@ -9,13 +9,13 @@
  * drawings, read left to right, with no number: it is not one of the twelve.
  *
  * From: a person goes to every website and every SaaS themselves, one trip
- * each. To: the person asks their Personal Agent, which asks two Service
- * Agents: the first goes to its one website, the second to its website and
- * its two SaaS. The two Service Agents also ask each other.
+ * each. To: the person asks their Personal Agent, which asks two Agent
+ * Services: the first goes to its one website, the second to its website and
+ * its two SaaS. The two Agent Services also ask each other.
  *
  * Each link between agents carries the name of its protocol, on a tag set on
- * the line: Poppy between the Personal Agent and a Service Agent, A2A between
- * the two Service Agents.
+ * the line: Poppy between the Personal Agent and an Agent Service, A2A between
+ * the two Agent Services.
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
@@ -25,7 +25,7 @@ import { CompanyAgent, FromPeople, Person, PlaceTile, ProtocolTag, type Place } 
 /* ── To: the person, their agent, two companies' agents, then each company's places ── */
 const USER = { x: 444, y: 194 };
 const PERSONAL = { x: 504, y: 194 };
-/** Two Service Agents, one above the other: the first has one website, the second a website and two SaaS. */
+/** Two Agent Services, one above the other: the first has one website, the second a website and two SaaS. */
 const COMPANIES: { x: number; y: number; places: { x: number; y: number; kind: Place }[] }[] = [
   { x: 638, y: 108, places: [{ x: 750, y: 108, kind: 'web' }] },
   {
@@ -40,10 +40,10 @@ const COMPANIES: { x: number; y: number; places: { x: number; y: number; kind: P
 export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
-      feature="Personal & Service Agents"
+      feature="Personal Agent & Agent Services"
       palette={palette}
       title="The web's traffic is moving to agents"
-      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which asks two Service Agents: the first goes to its website, the second to its website and its two SaaS. The Personal Agent and each Service Agent speak Poppy; the two Service Agents also ask each other, in A2A."
+      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which asks two Agent Services: the first goes to its website, the second to its website and its two SaaS. The Personal Agent and each Agent Service speak Poppy; the two Agent Services also ask each other, in A2A."
     >
       {({ p, ink, motion }) => {
         const inks = [ink.second, ink.third];
@@ -74,7 +74,7 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
                 </g>
               );
             })}
-            {/* The two Service Agents also ask each other, agent to agent. */}
+            {/* The two Agent Services also ask each other, agent to agent. */}
             {(() => {
               const [first, second] = COMPANIES;
               const LINK = 30;
@@ -94,7 +94,7 @@ export function SvgWebToAgents({ palette }: { palette?: ColorPalette } = {}) {
                 {c.places.map((t, j) => (
                   <PlaceTile key={j} kind={t.kind} x={t.x} y={t.y} ink={inks[i]} p={p} />
                 ))}
-                <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} label={['SERVICE', 'AGENT']} />
+                <CompanyAgent x={c.x} y={c.y} ink={inks[i]} p={p} label={['AGENT', 'SERVICE']} />
               </g>
             ))}
             <Label x={770} y={80} ink={ink.second} anchor="end" size={10}>WEBSITE</Label>
