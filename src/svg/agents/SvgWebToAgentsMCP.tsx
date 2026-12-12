@@ -10,31 +10,32 @@
  * number.
  *
  * From: a person goes to every website and every SaaS themselves, one trip
- * each. To: the person asks their Personal Agent, which connects to each
- * system itself, a website and two SaaS, one MCP connection each. Nothing
- * stands in front of them for the company.
+ * each. To: the person asks their Personal Agent, which reaches each system
+ * itself, each in the protocol it speaks: the website over HTTP, the SaaS
+ * over MCP, and the one company that has a Company Agent over Poppy.
  */
 
 import type { ColorPalette } from '@datalayer/primer-addons';
 import { Agent, Label, PainFrame } from '../pains/PainFrame';
-import { FromPeople, Person, PlaceTile, ProtocolTag, type Place } from './parts';
+import { CompanyAgent, FromPeople, Person, PlaceTile, ProtocolTag } from './parts';
 
 /* ── To: the person, their agent, then every system, each reached on its own ── */
 const USER = { x: 456, y: 194 };
 const PERSONAL = { x: 536, y: 194 };
-const SYSTEMS: { x: number; y: number; kind: Place }[] = [
-  { x: 722, y: 104, kind: 'web' },
-  { x: 722, y: 194, kind: 'saas' },
-  { x: 722, y: 284, kind: 'saas' },
+/** Each system, the protocol the agent reaches it in, and the width of that protocol's tag. */
+const SYSTEMS: { x: number; y: number; kind: 'web' | 'saas' | 'company'; protocol: string; tag: number }[] = [
+  { x: 722, y: 104, kind: 'web', protocol: 'HTTP', tag: 38 },
+  { x: 722, y: 194, kind: 'saas', protocol: 'MCP', tag: 32 },
+  { x: 722, y: 284, kind: 'company', protocol: 'POPPY', tag: 50 },
 ];
 
 export function SvgWebToAgentsMCP({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
-      feature="Personal Agents over MCP"
+      feature="Personal Agents"
       palette={palette}
-      title="The web's traffic is moving to agents, one MCP connection per system"
-      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which connects to a website and two SaaS itself, over MCP, one connection each. No Company Agent stands in front of them."
+      title="The web's traffic is moving to agents, each system in its own protocol"
+      desc="On the left, a person goes to every website and every SaaS themselves, one trip each. On the right, the person asks their Personal Agent, which reaches each system itself in the protocol it speaks: a website over HTTP, a SaaS over MCP, and a Company Agent over Poppy."
     >
       {({ p, ink, motion }) => {
         const hop = `M${USER.x + 20} ${USER.y} L${PERSONAL.x - 26} ${PERSONAL.y}`;
@@ -45,19 +46,25 @@ export function SvgWebToAgentsMCP({ palette }: { palette?: ColorPalette } = {}) 
             {/* ── To: the person asks once, their agent connects to each system ── */}
             <path d={hop} stroke={ink.answer} strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
             {SYSTEMS.map((t, i) => {
-              const d = `M${PERSONAL.x + 26} ${PERSONAL.y} C${PERSONAL.x + 76} ${PERSONAL.y} ${t.x - 82} ${t.y} ${t.x - 22} ${t.y}`;
+              // A Company Agent's window is wider than a place's tile: the link ends at its edge.
+              const end = t.x - (t.kind === 'company' ? 42 : 22);
+              const d = `M${PERSONAL.x + 26} ${PERSONAL.y} C${PERSONAL.x + 76} ${PERSONAL.y} ${end - 60} ${t.y} ${end} ${t.y}`;
               return (
                 <g key={i}>
                   <path d={d} fill="none" stroke={ink.answer} strokeOpacity="0.8" strokeWidth="2" strokeDasharray="5 4" className={motion.march} />
                   <circle className={motion.travel} r="3.4" fill={ink.answer} style={{ offsetPath: `path('${d}')`, animationDelay: `${i * -1.6}s` }} />
                   {/* Half way along: the protocol the agent speaks to this system. */}
-                  <ProtocolTag x={(PERSONAL.x + t.x + 4) / 2} y={(PERSONAL.y + t.y) / 2} w={32} ink={ink.answer} p={p}>MCP</ProtocolTag>
+                  <ProtocolTag x={(PERSONAL.x + t.x + 4) / 2} y={(PERSONAL.y + t.y) / 2} w={t.tag} ink={ink.answer} p={p}>{t.protocol}</ProtocolTag>
                 </g>
               );
             })}
-            {SYSTEMS.map((t, i) => (
-              <PlaceTile key={`system-${i}`} kind={t.kind} x={t.x} y={t.y} ink={t.kind === 'web' ? ink.second : ink.third} p={p} />
-            ))}
+            {SYSTEMS.map((t, i) =>
+              t.kind === 'company' ? (
+                <CompanyAgent key={`system-${i}`} x={t.x} y={t.y} ink={ink.ask} p={p} />
+              ) : (
+                <PlaceTile key={`system-${i}`} kind={t.kind} x={t.x} y={t.y} ink={t.kind === 'web' ? ink.second : ink.third} p={p} />
+              ),
+            )}
             <Label x={742} y={72} ink={ink.second} anchor="end" size={10}>WEBSITE</Label>
             <Label x={742} y={162} ink={ink.third} anchor="end" size={10}>SAAS</Label>
 
