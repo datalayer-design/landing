@@ -116,8 +116,11 @@ export function FromPeople({ ink, p }: { ink: PainInks; p: ColorPalette }) {
   );
 }
 
-/** A Company Agent, on the company's own address: an agent in a window. */
-export function CompanyAgent({ x, y, ink, p }: { x: number; y: number; ink: string; p: ColorPalette }) {
+/** A Company Agent, on the company's own address: an agent in a window. `name` is the first line of its
+ *  label (COMPANY), as another kind of agent drawn the same way names itself (SERVICE). */
+export function CompanyAgent({
+  x, y, ink, p, name = 'COMPANY',
+}: { x: number; y: number; ink: string; p: ColorPalette; name?: string }) {
   return (
     <g>
       <rect x={x - 42} y={y - 46} width="84" height="88" rx="12" fill={ink} opacity={wash(p, 0.1)} />
@@ -127,7 +130,7 @@ export function CompanyAgent({ x, y, ink, p }: { x: number; y: number; ink: stri
       <circle cx={x - 19} cy={y - 31} r="1.8" fill={ink} opacity="0.5" />
       <rect x={x - 10} y={y - 33.5} width="34" height="5" rx="2.5" fill={ink} opacity="0.35" />
       <Agent x={x} y={y + 5} r={19} ink={ink} p={p} halo={false} />
-      <Label x={x} y={y + 54} ink={ink} size={10}>COMPANY</Label>
+      <Label x={x} y={y + 54} ink={ink} size={10}>{name}</Label>
       <Label x={x} y={y + 67} ink={ink} size={10}>AGENT</Label>
     </g>
   );
