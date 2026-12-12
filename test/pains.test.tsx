@@ -91,6 +91,7 @@ describe('the web moving to agents', () => {
       // Two Company Agents, one above the other: a website for the first, a website and two SaaS for the second.
       expect(markup.match(/>COMPANY</g)).toHaveLength(2);
       expect(markup).not.toContain('>SERVICE<');
+      expect(markup).not.toContain('>SERVER<');
       expect(markup.match(/>WEBSITE</g)).toHaveLength(2);
       // The two Company Agents ask each other.
       expect(markup).toContain('>A2A<');
@@ -114,10 +115,13 @@ describe('the web moving to agents', () => {
       expect(markup).not.toMatch(/>0\d<\/text>/);
     });
 
-    it(`draws, in ${mode}, one Agent Service in its Shield, its clients, its Administrator and its Assets`, () => {
+    it(`draws, in ${mode}, one Agent Server in its Shield, its clients, its Administrator and its Assets`, () => {
       const markup = renderToStaticMarkup(<SvgAgents3 palette={getColorPalette('datalayer', mode)} />);
       expect(markup).toMatch(/^<svg[^>]* role="img"/);
-      expect(markup).toContain('>One Agent Service, behind its Shield, reached every way</title>');
+      expect(markup).toContain('>One Agent Server, behind its Shield, reached every way</title>');
+      // The centre names itself an Agent Server (the user, 12 December 2026), no longer a service.
+      expect(markup).toContain('>SERVER<');
+      expect(markup).not.toContain('>SERVICE<');
       for (const protocol of ['WEB', 'API', 'MCP', 'POPPY', 'A2A']) {
         expect(markup).toContain(`>${protocol}<`);
       }

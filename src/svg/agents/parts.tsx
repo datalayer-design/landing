@@ -117,7 +117,7 @@ export function FromPeople({ ink, p }: { ink: PainInks; p: ColorPalette }) {
 }
 
 /** A Company Agent, on the company's own address: an agent in a window. `label` is its two lines
- *  (COMPANY AGENT), as another kind of agent drawn the same way names itself (SERVICE AGENT, AGENT SERVICE). */
+ *  (COMPANY AGENT), as another kind of agent drawn the same way names itself (SERVICE AGENT, AGENT SERVER). */
 export function CompanyAgent({
   x, y, ink, p, label = ['COMPANY', 'AGENT'],
 }: { x: number; y: number; ink: string; p: ColorPalette; label?: readonly [string, string] }) {

@@ -5,7 +5,7 @@
  */
 
 /**
- * One Agent Service, and everyone who reaches it: a star with the agent at
+ * One Agent Server, and everyone who reaches it: a star with the agent at
  * its centre and one spoke per client, each spoke tagged with the protocol it
  * speaks. Drawn in the frame of the pain drawings, without the seam: it is
  * not read left to right.
@@ -16,10 +16,10 @@
  * - POPPY: a Personal Agent, with its person behind it (and PACT, UCP, ACP, TAP, x402);
  * - A2A: another Company Agent.
  *
- * The Agent Service stands inside its Shield, which every spoke reaches
+ * The Agent Server stands inside its Shield, which every spoke reaches
  * first. Above the Shield, the Company Administrator, who manages the agent;
  * below it, the Assets it works from: web, artifacts, logic, compute. These
- * three are the company's own, drawn in the Agent Service's ink; each client
+ * three are the company's own, drawn in the Agent Server's ink; each client
  * is drawn in the ink of its protocol.
  */
 
@@ -29,7 +29,7 @@ import { CompanyAgent, Person, ProtocolTag } from './parts';
 
 type Point = { x: number; y: number };
 
-/** The Agent Service at the centre. */
+/** The Agent Server at the centre. */
 const CENTER: Point = { x: 400, y: 196 };
 
 /** Its Shield: half its width, the crest at its top, where its sides end, its tip. */
@@ -259,11 +259,11 @@ const CLIENTS: Client[] = [
 export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
   return (
     <PainFrame
-      feature="Agent Service"
+      feature="Agent Server"
       palette={palette}
       seam={false}
-      title="One Agent Service, behind its Shield, reached every way"
-      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP, TAP and x402 at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: the web (React.js, WordPress, docs), artifacts, logic and compute."
+      title="One Agent Server, behind its Shield, reached every way"
+      desc="An Agent Server at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP, TAP and x402 at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: the web (React.js, WordPress, docs), artifacts, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
@@ -376,7 +376,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
               transform={`translate(${SHIELD.x} ${middle}) scale(0.9) translate(${-SHIELD.x} ${-middle})`}
               fill="none" stroke={company} strokeOpacity="0.5" strokeWidth="1.2" strokeDasharray="2 5" strokeLinecap="round"
             />
-            <CompanyAgent x={CENTER.x} y={CENTER.y} ink={company} p={p} label={['AGENT', 'SERVICE']} />
+            <CompanyAgent x={CENTER.x} y={CENTER.y} ink={company} p={p} label={['AGENT', 'SERVER']} />
             <ProtocolTag x={SHIELD.x} y={SHIELD.top + 2} w={62} ink={company} p={p}>SHIELD</ProtocolTag>
           </g>
         );
