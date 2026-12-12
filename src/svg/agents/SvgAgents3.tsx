@@ -241,11 +241,11 @@ type Client = {
  * person approved), TAP (a trusted agent at checkout), x402 (paying over HTTP 402). Tags over its spoke.
  */
 const PERSONAL_ALSO: { protocol: string; tag: number; at: Point }[] = [
-  { protocol: 'PACT', tag: 40, at: { x: 227, y: 86 } },
-  { protocol: 'UCP', tag: 34, at: { x: 267, y: 86 } },
-  { protocol: 'ACP', tag: 34, at: { x: 304, y: 86 } },
-  { protocol: 'TAP', tag: 34, at: { x: 250, y: 106 } },
-  { protocol: 'X402', tag: 40, at: { x: 291, y: 106 } },
+  { protocol: 'PACT', tag: 40, at: { x: 247, y: 74 } },
+  { protocol: 'UCP', tag: 34, at: { x: 291, y: 74 } },
+  { protocol: 'ACP', tag: 34, at: { x: 247, y: 94 } },
+  { protocol: 'TAP', tag: 34, at: { x: 291, y: 94 } },
+  { protocol: 'x402', tag: 40, at: { x: 269, y: 114 } },
 ];
 
 const CLIENTS: Client[] = [
@@ -308,7 +308,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
 
             {/* The Personal Agent's other protocols, over its spoke: the same reach, other businesses' terms. */}
             <g opacity="0.92" data-personal-protocols="">
-              <path d="M269 116 L269 131" stroke={inks.poppy} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="2 2" />
+              <path d="M269 123 L269 132" stroke={inks.poppy} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="2 2" />
               {PERSONAL_ALSO.map(t => (
                 <ProtocolTag key={t.protocol} x={t.at.x} y={t.at.y} w={t.tag} ink={inks.poppy} p={p}>{t.protocol}</ProtocolTag>
               ))}
