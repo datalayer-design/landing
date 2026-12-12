@@ -152,14 +152,12 @@ function Asset({ kind, x, y, ink, p }: { kind: AssetKind; x: number; y: number; 
   );
 }
 
-/** What the web of the Assets is: the sites the agent reads and writes. */
-const WEB_DETAILS = ['REACT.JS', 'WORDPRESS', 'DOCS'];
-
 /** The Assets: what the agent works from, four of a kind. */
 function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette }) {
-  const box = { x: 266, y: 332, w: 268, h: 52 };
-  const cells: { kind: AssetKind; label: string }[] = [
-    { kind: 'web', label: 'WEB' },
+  const box = { x: 266, y: 332, w: 268, h: 58 };
+  /* The web, as the sites it is: three short lines under its globe in place of one label. */
+  const cells: { kind: AssetKind; label: string | readonly string[] }[] = [
+    { kind: 'web', label: ['REACT.JS', 'WORDPRESS', 'DOCS'] },
     { kind: 'artifacts', label: 'ARTIFACTS' },
     { kind: 'logic', label: 'LOGIC' },
     { kind: 'compute', label: 'COMPUTE' },
@@ -173,22 +171,26 @@ function Assets({ ink, muted, p }: { ink: string; muted: string; p: ColorPalette
         const x = box.x + cell * (i + 0.5);
         return (
           <g key={c.kind}>
-            <Asset kind={c.kind} x={x} y={box.y + 23} ink={ink} p={p} />
-            <Label x={x} y={box.y + 45} ink={muted} size={8}>{c.label}</Label>
+            {typeof c.label === 'string' ? (
+              <>
+                <Asset kind={c.kind} x={x} y={box.y + 25} ink={ink} p={p} />
+                <Label x={x} y={box.y + 48} ink={muted} size={8}>{c.label}</Label>
+              </>
+            ) : (
+              <>
+                <Asset kind={c.kind} x={x} y={box.y + 17} ink={ink} p={p} />
+                {c.label.map((line, j) => (
+                  <Label key={line} x={x} y={box.y + 34.5 + j * 8} ink={muted} size={7}>{line}</Label>
+                ))}
+              </>
+            )}
             {i > 0 ? (
-              <line x1={box.x + cell * i} y1={box.y + 12} x2={box.x + cell * i} y2={box.y + 46} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
+              <line x1={box.x + cell * i} y1={box.y + 12} x2={box.x + cell * i} y2={box.y + 50} stroke={ink} strokeOpacity="0.25" strokeWidth="1" />
             ) : null}
           </g>
         );
       })}
       <ProtocolTag x={400} y={box.y} w={62} ink={ink} p={p}>ASSETS</ProtocolTag>
-
-      {/* The web it works from, out of its own cell: the sites it reads and writes. */}
-      <path d={`M${box.x - 10} ${box.y + 23} H${box.x - 34}`} stroke={ink} strokeOpacity="0.8" strokeWidth="1.5" strokeLinecap="round" />
-      <path d={`M${box.x - 29} ${box.y + 19} L${box.x - 34} ${box.y + 23} L${box.x - 29} ${box.y + 27}`} fill="none" stroke={ink} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-      {WEB_DETAILS.map((d, i) => (
-        <Label key={d} x={box.x - 40} y={box.y + 14 + i * 11} ink={muted} anchor="end" size={8}>{d}</Label>
-      ))}
     </g>
   );
 }
