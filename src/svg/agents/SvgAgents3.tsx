@@ -13,7 +13,7 @@
  * - WEB: a person, in the browser;
  * - API: a machine, calling it;
  * - MCP: another agent, using it as an MCP server;
- * - POPPY: a Personal Agent, with its person behind it;
+ * - POPPY: a Personal Agent, with its person behind it (and PACT, UCP, ACP, TAP);
  * - A2A: another Company Agent.
  *
  * The Agent Service stands inside its Shield, which every spoke reaches
@@ -223,6 +223,18 @@ type Client = {
   reach: number;
 };
 
+/**
+ * The other protocols a person's own agent reaches a business by, beside Poppy:
+ * PACT (whom it represents, what it may do), UCP and ACP (buying only what the
+ * person approved), TAP (a trusted agent at checkout). Tags over its spoke.
+ */
+const PERSONAL_ALSO: { protocol: string; tag: number; at: Point }[] = [
+  { protocol: 'PACT', tag: 40, at: { x: 247, y: 86 } },
+  { protocol: 'UCP', tag: 34, at: { x: 291, y: 86 } },
+  { protocol: 'ACP', tag: 34, at: { x: 247, y: 106 } },
+  { protocol: 'TAP', tag: 34, at: { x: 291, y: 106 } },
+];
+
 const CLIENTS: Client[] = [
   { key: 'web', protocol: 'WEB', tag: 38, at: { x: 674, y: 96 }, reach: 30 },
   { key: 'api', protocol: 'API', tag: 34, at: { x: 126, y: 200 }, reach: 30 },
@@ -238,7 +250,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
       palette={palette}
       seam={false}
       title="One Agent Service, behind its Shield, reached every way"
-      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: docs, knowledge, logic and compute."
+      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP and TAP at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: docs, knowledge, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
@@ -280,6 +292,14 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
                 </g>
               );
             })}
+
+            {/* The Personal Agent's other protocols, over its spoke: the same reach, other businesses' terms. */}
+            <g opacity="0.92" data-personal-protocols="">
+              <path d="M269 116 L269 131" stroke={inks.poppy} strokeOpacity="0.6" strokeWidth="1.2" strokeDasharray="2 2" />
+              {PERSONAL_ALSO.map(t => (
+                <ProtocolTag key={t.protocol} x={t.at.x} y={t.at.y} w={t.tag} ink={inks.poppy} p={p}>{t.protocol}</ProtocolTag>
+              ))}
+            </g>
 
             {/* ── The clients ── */}
             {(() => {
