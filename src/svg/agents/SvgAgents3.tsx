@@ -13,7 +13,7 @@
  * - WEB: a person, in the browser;
  * - API: a machine, calling it;
  * - MCP: another agent, using it as an MCP server;
- * - POPPY: a Personal Agent, with its person behind it (and PACT, UCP, ACP, TAP);
+ * - POPPY: a Personal Agent, with its person behind it (and PACT, UCP, ACP, TAP, x402);
  * - A2A: another Company Agent.
  *
  * The Agent Service stands inside its Shield, which every spoke reaches
@@ -238,13 +238,14 @@ type Client = {
 /**
  * The other protocols a person's own agent reaches a business by, beside Poppy:
  * PACT (whom it represents, what it may do), UCP and ACP (buying only what the
- * person approved), TAP (a trusted agent at checkout). Tags over its spoke.
+ * person approved), TAP (a trusted agent at checkout), x402 (paying over HTTP 402). Tags over its spoke.
  */
 const PERSONAL_ALSO: { protocol: string; tag: number; at: Point }[] = [
-  { protocol: 'PACT', tag: 40, at: { x: 247, y: 86 } },
-  { protocol: 'UCP', tag: 34, at: { x: 291, y: 86 } },
-  { protocol: 'ACP', tag: 34, at: { x: 247, y: 106 } },
-  { protocol: 'TAP', tag: 34, at: { x: 291, y: 106 } },
+  { protocol: 'PACT', tag: 40, at: { x: 227, y: 86 } },
+  { protocol: 'UCP', tag: 34, at: { x: 267, y: 86 } },
+  { protocol: 'ACP', tag: 34, at: { x: 304, y: 86 } },
+  { protocol: 'TAP', tag: 34, at: { x: 250, y: 106 } },
+  { protocol: 'X402', tag: 40, at: { x: 291, y: 106 } },
 ];
 
 const CLIENTS: Client[] = [
@@ -262,7 +263,7 @@ export function SvgAgents3({ palette }: { palette?: ColorPalette } = {}) {
       palette={palette}
       seam={false}
       title="One Agent Service, behind its Shield, reached every way"
-      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP and TAP at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: the web (React.js, WordPress, docs), artifacts, logic and compute."
+      desc="An Agent Service at the centre, inside its Shield, and everyone who reaches it, each over its own protocol: a person in the browser over the web, a machine over an API, another agent over MCP, a Personal Agent with its person behind it over Poppy, and over PACT, UCP, ACP, TAP and x402 at the businesses that speak those, and another Company Agent over A2A. Above the Shield, the Company Administrator manages the agent; below it, the Assets it works from: the web (React.js, WordPress, docs), artifacts, logic and compute."
     >
       {({ p, ink, motion, ref }) => {
         const inks: Record<string, string> = {
