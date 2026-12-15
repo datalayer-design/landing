@@ -20,6 +20,7 @@ export const DATALAYER_SVG_GALLERY = [
   'SvgPainProtocols',
   'SvgPainSecurityGovernance',
   'SvgPainTrustCompliance',
+  'SvgAgentsRing',
   'SvgAgents1',
   'SvgAgents2',
   'SvgAgents3',

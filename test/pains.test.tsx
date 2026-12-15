@@ -10,6 +10,7 @@ import { getColorPalette } from '@datalayer/primer-addons';
 import * as Design from '../src';
 import { PAIN_SVGS } from '../src/svg/pains';
 import { AGENTS_SVG_NAMES, SvgAgents1, SvgAgents2, SvgAgents3 } from '../src/svg/agents';
+import { DATALAYER_SVG_GALLERY } from '../src/svg/gallery';
 
 const ORDER: [string, string, string, string][] = [
   ['SvgPainStudio', 'studio', 'An agent takes a dev to build', 'The Studio'],
@@ -62,8 +63,12 @@ describe('PAIN_SVGS', () => {
 });
 
 describe('the web moving to agents', () => {
-  it('is three Agents drawings of the package, and none of the twelve pains', () => {
-    expect(AGENTS_SVG_NAMES).toEqual(['SvgAgents1', 'SvgAgents2', 'SvgAgents3']);
+  it('is three Agents drawings of the package, after the ring, and none of the twelve pains', () => {
+    expect(AGENTS_SVG_NAMES).toEqual(['SvgAgentsRing', 'SvgAgents1', 'SvgAgents2', 'SvgAgents3']);
+    for (const name of AGENTS_SVG_NAMES) {
+      expect(DATALAYER_SVG_GALLERY).toContain(name);
+      expect(typeof (Design as Record<string, unknown>)[name]).toBe('function');
+    }
     expect(Design.SvgAgents2).toBe(SvgAgents2);
     expect(Design.SvgAgents1).toBe(SvgAgents1);
     expect(Design.SvgAgents3).toBe(SvgAgents3);

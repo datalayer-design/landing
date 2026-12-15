@@ -1,6 +1,6 @@
 {
   "name": "@datalayer/design",
-  "version": "1.0.17",
+  "version": "1.0.18",
   "license": "CC-BY-4.0",
   "publishConfig": {
     "access": "public"
