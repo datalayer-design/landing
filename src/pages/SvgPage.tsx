@@ -1016,11 +1016,13 @@ function RasterDownloadMenu({
   format,
   fileName,
   containerRef,
+  size,
 }: {
   label: string;
   format: RasterFormat;
   fileName: string;
   containerRef: RefObject<HTMLDivElement | null>;
+  size?: 'small';
 }) {
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
 
@@ -1054,7 +1056,7 @@ function RasterDownloadMenu({
 
   return (
     <ActionMenu>
-      <ActionMenu.Button>{label}</ActionMenu.Button>
+      <ActionMenu.Button size={size}>{label}</ActionMenu.Button>
       <ActionMenu.Overlay>
         <ActionList>
           <ActionList.Item onSelect={() => { void handleExport(1); }}>
@@ -1075,9 +1077,11 @@ function RasterDownloadMenu({
 function GifDownloadMenu({
   fileName,
   containerRef,
+  size,
 }: {
   fileName: string;
   containerRef: RefObject<HTMLDivElement | null>;
+  size?: 'small';
 }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
@@ -1120,7 +1124,7 @@ function GifDownloadMenu({
 
   return (
     <ActionMenu>
-      <ActionMenu.Button disabled={isGenerating}>
+      <ActionMenu.Button size={size} disabled={isGenerating}>
         {isGenerating ? 'Generating GIF…' : 'Download GIF (10s)'}
       </ActionMenu.Button>
       <ActionMenu.Overlay>
@@ -1179,11 +1183,11 @@ function SvgCard({ name, Component, pain }: SvgEntry) {
         <Component style={{ width: '100%', height: '100%' }} />
       </Card>
       <Box display="flex" gap={2} flexWrap="wrap">
-        <Button onClick={openDetail}>View</Button>
-        <RasterDownloadMenu label="Download PNG" format="png" fileName={name} containerRef={ref} />
-        <RasterDownloadMenu label="Download JPG" format="jpg" fileName={name} containerRef={ref} />
-        <GifDownloadMenu fileName={name} containerRef={ref} />
-        <Button onClick={async () => {
+        <Button size="small" onClick={openDetail}>View</Button>
+        <RasterDownloadMenu size="small" label="Download PNG" format="png" fileName={name} containerRef={ref} />
+        <RasterDownloadMenu size="small" label="Download JPG" format="jpg" fileName={name} containerRef={ref} />
+        <GifDownloadMenu size="small" fileName={name} containerRef={ref} />
+        <Button size="small" onClick={async () => {
           const svg = ref.current?.querySelector('svg');
           if (!svg) return;
           await downloadSvgElement(svg, name, 'svg');
