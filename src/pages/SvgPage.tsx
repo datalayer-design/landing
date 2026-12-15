@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ElementType, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type SVGProps } from 'react';
+import { useEffect, useMemo, useRef, useState, type ElementType, type KeyboardEvent as ReactKeyboardEvent, type RefObject, type SVGProps, type CSSProperties } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ActionList, ActionMenu, Button, Heading, Text, TextInput } from '@primer/react';
 import { ArrowLeftIcon } from '@primer/octicons-react';
@@ -431,7 +431,14 @@ function SvgAvatarOrbThemePreview() {
   return <AvatarOrbCard tone="theme" title="Avatar, in the theme's colours" />;
 }
 
+/* The ring in the gallery moves, as it does on the VS Code home: a marker travels it and the agent's orbit turns (still under prefers-reduced-motion). */
+function SvgAgentsRingPreview(props?: SVGProps<SVGSVGElement>) {
+  const hostStyle = (props as { style?: CSSProperties } | undefined)?.style;
+  return <SvgAssets.SvgAgentsRing animated style={hostStyle} />;
+}
+
 const SVG_COMPONENT_OVERRIDES: Record<string, SvgComponent> = {
+  SvgAgentsRing: SvgAgentsRingPreview,
   SvgSpitfire: SvgSpitfireInline,
   SvgBlackSnake: SvgBlackSnakeInline,
   SvgKingKong: SvgKingKongInline,
