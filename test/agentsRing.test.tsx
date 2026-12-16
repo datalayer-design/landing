@@ -79,10 +79,13 @@ describe('the ring of the three steps', () => {
       expect(markup).toMatch(/^<svg[^>]* role="img"/);
       expect(markup).toContain(`viewBox="0 0 ${AGENTS_RING_WIDTH} ${AGENTS_RING_HEIGHT}"`);
       expect(markup).toContain('>Ready, Studio, Serve: one loop around your agent</title>');
-      for (const word of ['>Ready<', '>Studio<', '>Serve<', '>MEASURE<', '>BUILD<', '>ANSWER<', '>AGENT<']) {
+      for (const word of ['>Ready<', '>Studio<', '>Serve<', '>MEASURE<', '>BUILD<', '>ANSWER<', '>AGENT<', '>with a policy<']) {
         expect(markup.split(word).length - 1).toBe(1);
       }
       expect(markup.match(/data-arc="/g)).toHaveLength(3);
+      // The agent is a shield, and the drawing says so to who cannot see it.
+      expect(markup.match(/data-agents-ring-shield/g)).toHaveLength(1);
+      expect(markup).toContain('around the agent with a policy, with an arrow');
       // Transparent: no rectangle behind it, and never the page's background as a fill.
       expect(markup).not.toMatch(/<rect\b[^>]*width="480"/);
       expect(markup).not.toContain(`fill="${palette.bg}"`);
@@ -94,6 +97,7 @@ describe('the ring of the three steps', () => {
       expect(new Set(Object.values(ink)).size).toBe(4);
       // Still by default: no marker.
       expect(markup).not.toContain('data-agents-ring-marker');
+      expect(markup).not.toMatch(/class="[^"]*-glint"/);
       expect(markup).toContain('prefers-reduced-motion');
       expect(markup).not.toMatch(/<image\b/);
       expect(markup).not.toContain('<a ');
@@ -122,6 +126,8 @@ describe('the ring of the three steps', () => {
   it('moves only when asked, and stops under reduced motion', () => {
     const markup = renderToStaticMarkup(<SvgAgentsRing palette={palette} animated />);
     expect(markup).toContain('data-agents-ring-marker');
+    expect(markup).toMatch(/class="[^"]*-glint"/);
+    expect(markup).toMatch(/class="[^"]*-orbit"/);
     expect(markup).toMatch(/@media \(prefers-reduced-motion: reduce\)[^}]*\{[^}]*animation: none/);
   });
 
@@ -131,7 +137,7 @@ describe('the ring of the three steps', () => {
         palette={palette}
         width={320}
         title="The loop"
-        labels={{ serve: 'Server', agent: 'Your agent' }}
+        labels={{ serve: 'Server', agent: 'Your agent', policy: '' }}
         verbs={{ ready: '' }}
         hrefs={{ ready: '/agent-ready', studio: '/studio', serve: '/agent-server' }}
       />,
@@ -140,6 +146,7 @@ describe('the ring of the three steps', () => {
     expect(markup).toContain('width:320px');
     expect(markup).toContain('>Server<');
     expect(markup).toContain('>YOUR AGENT<');
+    expect(markup).not.toContain('with a policy');
     expect(markup).not.toContain('>MEASURE<');
     // With links it is a group to move through, not one image.
     expect(markup).toMatch(/^<svg[^>]* role="group"/);

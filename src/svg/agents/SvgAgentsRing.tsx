@@ -17,10 +17,12 @@
  * Three arcs run clockwise, Ready to Studio to Serve and back to Ready: what
  * is served is measured again. Each arc leaves its step in that step's ink
  * and arrives in the next one's, its arrowhead on the arc's own tangent. The
- * agent stands in the centre, the thing the loop turns around.
+ * agent stands in the centre, the thing the loop turns around: a shield, its
+ * spark in the heart of it, since it is an agent with a policy. It is the one
+ * solid shape of the drawing; the three steps are outlined.
  *
  * Drawn with the shapes and the inks of the other Agents drawings (the
- * `Agent`, the palette, a monospace for the small capitals, a system stack
+ * agent's spark, the palette, a monospace for the small capitals, a system stack
  * for the words), but with no ground of its own: it is transparent, to sit
  * on a hero, a slide or a panel, light or dark.
  *
@@ -30,7 +32,7 @@
 
 import { useId, type CSSProperties, type MouseEvent } from 'react';
 import { type ColorPalette, useColorPalette, LightBoostFilter } from '@datalayer/primer-addons';
-import { Agent, MONO, SANS, wash } from '../pains/PainFrame';
+import { MONO, SANS, wash } from '../pains/PainFrame';
 
 /** A step of the ring, in the order the loop runs. */
 export type AgentsRingStep = 'ready' | 'studio' | 'serve';
@@ -40,12 +42,16 @@ export const AGENTS_RING_STEPS: readonly AgentsRingStep[] = ['ready', 'studio', 
 export const AGENTS_RING_WIDTH = 480;
 export const AGENTS_RING_HEIGHT = 432;
 
+/** What has a word in the ring: the three steps, and the centre's two lines. */
+export type AgentsRingLabel = AgentsRingStep | 'agent' | 'policy';
+
 /** The words of the ring: each step's name, the verb under it, and the centre. */
-export const AGENTS_RING_LABELS: Record<AgentsRingStep | 'agent', string> = {
+export const AGENTS_RING_LABELS: Record<AgentsRingLabel, string> = {
   ready: 'Ready',
   studio: 'Studio',
   serve: 'Serve',
   agent: 'Agent',
+  policy: 'with a policy',
 };
 export const AGENTS_RING_VERBS: Record<AgentsRingStep, string> = {
   ready: 'Measure',
@@ -209,6 +215,35 @@ function Server({ x, y, ink }: { x: number; y: number; ink: string }) {
   );
 }
 
+/** The shield, around 0,0: a point at the top, square shoulders, a point at the bottom. `k` scales it. */
+const shield = (x: number, y: number, k = 1) => {
+  const n = (dx: number, dy: number) => `${round(x + dx * k)} ${round(y + dy * k)}`;
+  return `M${n(0, -35)} C${n(8, -28.5)} ${n(18, -25.5)} ${n(29, -25)} L${n(29, -2)} C${n(29, 17)} ${n(17, 28.5)} ${n(0, 36)} C${n(-17, 28.5)} ${n(-29, 17)} ${n(-29, -2)} L${n(-29, -25)} C${n(-18, -25.5)} ${n(-8, -28.5)} ${n(0, -35)} Z`;
+};
+/** Its right half: the facet in the shade. */
+const shade = (x: number, y: number) => {
+  const n = (dx: number, dy: number) => `${round(x + dx)} ${round(y + dy)}`;
+  return `M${n(0, -35)} C${n(8, -28.5)} ${n(18, -25.5)} ${n(29, -25)} L${n(29, -2)} C${n(29, 17)} ${n(17, 28.5)} ${n(0, 36)} Z`;
+};
+
+/** The agent with a policy: a solid shield in two facets, a line inside its edge, the agent's spark cut in its heart. */
+function PolicyShield({ x, y, ink, ground, clip, glint }: { x: number; y: number; ink: string; ground: string; clip: string; glint?: string }) {
+  return (
+    <g data-agents-ring-shield>
+      <clipPath id={clip}><path d={shield(x, y)} /></clipPath>
+      <path d={shield(x, y)} fill={ink} stroke={ink} strokeWidth="3" strokeLinejoin="round" />
+      <path d={shade(x, y)} fill="#000" opacity="0.14" />
+      <path d={shield(x, y, 0.84)} fill="none" stroke={ground} strokeWidth="1.3" strokeOpacity="0.5" strokeLinejoin="round" />
+      {glint ? (
+        <g clipPath={`url(#${clip})`} aria-hidden="true">
+          <path className={glint} d={`M${x - 62} ${y - 40} h13 l-20 80 h-13 Z`} fill="#fff" opacity="0.38" />
+        </g>
+      ) : null}
+      <path d={star(x, round(y - 1), 16)} fill={ground} />
+    </g>
+  );
+}
+
 const MARKS = { ready: Gauge, studio: Sparkle, serve: Server } as const;
 
 export type SvgAgentsRingProps = {
@@ -217,10 +252,10 @@ export type SvgAgentsRingProps = {
   width?: number | string;
   /** The step to emphasise, with the arc that leaves it; the two others recede. */
   active?: AgentsRingStep;
-  /** A marker travels the ring, slowly, and the agent's orbit turns. Off by default; still under `prefers-reduced-motion`. */
+  /** A marker travels the ring, slowly, the agent's orbit turns and a glint crosses its shield. Off by default; still under `prefers-reduced-motion`. */
   animated?: boolean;
-  /** Other words for the steps and the centre. */
-  labels?: Partial<Record<AgentsRingStep | 'agent', string>>;
+  /** Other words for the steps and the centre; an empty `policy` draws no second line. */
+  labels?: Partial<Record<AgentsRingLabel, string>>;
   /** Other verbs under the steps; an empty string draws none. */
   verbs?: Partial<Record<AgentsRingStep, string>>;
   /** Where each step leads: a step with an address is a link, its node and its words. */
@@ -261,7 +296,7 @@ export function SvgAgentsRing({
   const linked = AGENTS_RING_STEPS.some((step) => hrefs?.[step]);
   /** How much a step, or the arc leaving it, shows: all of it, or receded behind the active one. */
   const shown = (step: AgentsRingStep) => (active && active !== step ? 0.34 : 1);
-  const desc = `${words.ready}, ${words.studio} and ${words.serve} stand on a ring around the ${words.agent.toLowerCase()}, with an arrow from each to the next and from ${words.serve} back to ${words.ready}.`;
+  const desc = `${words.ready}, ${words.studio} and ${words.serve} stand on a ring around the ${`${words.agent.toLowerCase()} ${words.policy}`.trim()}, with an arrow from each to the next and from ${words.serve} back to ${words.ready}.`;
 
   return (
     <svg
@@ -282,13 +317,15 @@ export function SvgAgentsRing({
           @keyframes ${ref('k-turn')} { to { transform: rotate(360deg); } }
           .${ref('travel')} { transform-origin: ${center.x}px ${center.y}px; animation: ${ref('k-turn')} 14s linear infinite; }
           .${ref('orbit')} { transform-origin: ${center.x}px ${center.y}px; animation: ${ref('k-turn')} 48s linear infinite; }
+          @keyframes ${ref('k-glint')} { 0%, 62% { transform: translateX(0); } 84%, 100% { transform: translateX(132px); } }
+          .${ref('glint')} { animation: ${ref('k-glint')} 7s ease-in-out infinite; }
           .${ref('step')} { cursor: pointer; outline: none; }
           .${ref('step')} .${ref('halo')} { transition: opacity 160ms ease; }
           .${ref('step')}:hover .${ref('halo')}, .${ref('step')}:focus-visible .${ref('halo')} { opacity: ${p.isLight ? 0.09 : 0.3}; }
           .${ref('step')}:focus-visible .${ref('focus')} { opacity: 1; }
           @media (prefers-reduced-motion: reduce) {
-            .${ref('travel')}, .${ref('orbit')} { animation: none; }
-            .${ref('travel')} { display: none; }
+            .${ref('travel')}, .${ref('orbit')}, .${ref('glint')} { animation: none; }
+            .${ref('travel')}, .${ref('glint')} { display: none; }
             .${ref('step')} .${ref('halo')} { transition: none; }
           }
         `}</style>
@@ -334,14 +371,26 @@ export function SvgAgentsRing({
       ) : null}
 
       <g filter={p.isLight ? 'url(#svgLightBoost)' : undefined}>
-        {/* The agent, in the centre: what the loop turns around. */}
-        <Agent x={center.x} y={center.y} r={34} ink={ink.agent} p={p} />
+        {/* The agent and its policy, in the centre: what the loop turns around. */}
+        <circle cx={center.x} cy={center.y} r="66" fill={ink.agent} opacity={wash(p, 0.1)} />
+        <PolicyShield
+          x={center.x} y={center.y - 17} ink={ink.agent} ground={p.bgPanel}
+          clip={ref('shield')} glint={animated ? ref('glint') : undefined}
+        />
         <text
-          x={center.x} y={center.y + 57} fontFamily={MONO} fontSize="12" fontWeight="700" fill={ink.agent}
+          x={center.x + 1.2} y={center.y + 37} fontFamily={MONO} fontSize="13" fontWeight="700" fill={ink.agent}
           textAnchor="middle" letterSpacing="2.4"
         >
           {words.agent.toUpperCase()}
         </text>
+        {words.policy ? (
+          <text
+            x={center.x} y={center.y + 51} fontFamily={SANS} fontSize="11.2" fontWeight="600" fill={p.textLight}
+            textAnchor="middle"
+          >
+            {words.policy}
+          </text>
+        ) : null}
 
         {/* The three steps: a node on the ring, its mark, its word and its verb. */}
         {AGENTS_RING_STEPS.map((step) => {

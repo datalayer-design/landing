@@ -26,6 +26,7 @@ export {
   agentsRingInks,
   type AgentsRingArc,
   type AgentsRingGeometry,
+  type AgentsRingLabel,
   type AgentsRingStep,
   type SvgAgentsRingProps,
 } from './SvgAgentsRing';
