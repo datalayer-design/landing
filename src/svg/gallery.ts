@@ -65,6 +65,7 @@ export const DATALAYER_SVG_GALLERY = [
   'SvgFastA2ADonation',
   'SvgJupyterMcp',
   'SvgJupyterMcp2',
+  'SvgJupyterMcpSecurity',
   'SvgOSAContributions',
   'SvgRadar',
   'SvgNotebookArtifact',
