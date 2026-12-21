@@ -66,6 +66,7 @@ export const DATALAYER_SVG_GALLERY = [
   'SvgJupyterMcp',
   'SvgJupyterMcp2',
   'SvgJupyterMcpSecurity',
+  'SvgAgentReady',
   'SvgOSAContributions',
   'SvgRadar',
   'SvgNotebookArtifact',

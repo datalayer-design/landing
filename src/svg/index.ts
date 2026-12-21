@@ -72,6 +72,7 @@ export { SvgDataset } from './SvgDataset';
 export { SvgJupyterMcp } from './SvgJupyterMcp';
 export { SvgJupyterMcp2 } from './SvgJupyterMcp2';
 export { SvgJupyterMcpSecurity } from './SvgJupyterMcpSecurity';
+export { SvgAgentReady } from './SvgAgentReady';
 export { SvgLines } from './SvgLines';
 export { SvgPublication } from './SvgPublication';
 export { SvgAI } from './SvgAI';

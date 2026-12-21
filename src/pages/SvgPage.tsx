@@ -36,9 +36,9 @@ type SvgEntry = {
   pain?: PainSvg;
 };
 
-type SvgSegment = 'All' | 'Agents' | 'Avatar' | 'Heros' | 'Features' | 'Pains' | 'Systems' | 'Artifacts' | 'Pixels' | 'Pictos' | 'Communication' | 'Cases' | 'Releases' | 'Security' | 'Logos' | 'Partners';
+type SvgSegment = 'All' | 'Agents' | 'Avatar' | 'Heros' | 'Features' | 'Pains' | 'Systems' | 'Artifacts' | 'Pixels' | 'Pictos' | 'Communication' | 'Cases' | 'Releases' | 'Security' | 'Products' | 'Logos' | 'Partners';
 
-const SEGMENTS: SvgSegment[] = ['All', 'Agents', 'Artifacts', 'Avatar', 'Cases', 'Communication', 'Features', 'Heros', 'Logos', 'Pains', 'Partners', 'Pictos', 'Pixels', 'Releases', 'Security', 'Systems'];
+const SEGMENTS: SvgSegment[] = ['All', 'Agents', 'Artifacts', 'Avatar', 'Cases', 'Communication', 'Features', 'Heros', 'Logos', 'Pains', 'Partners', 'Pictos', 'Pixels', 'Products', 'Releases', 'Security', 'Systems'];
 const SEGMENT_BY_SLUG: Record<string, SvgSegment> = SEGMENTS.reduce(
   (acc, segment) => {
     acc[segment.toLowerCase()] = segment;
@@ -542,6 +542,8 @@ const LOGO_SVG_NAMES = new Set([
 const COMMUNICATION_SVG_NAMES = new Set(['SvgDiscord', 'SvgFastA2ADonation', 'SvgJupyterMcp', 'SvgJupyterMcp2', 'SvgOSAContributions', 'SvgOg', 'SvgOgStacked', 'SvgPoppy1_0', 'SvgRadar']);
 /* Security work on our open source: reports, reviews, advisories. */
 const SECURITY_SVG_NAMES = new Set(['SvgJupyterMcpSecurity']);
+/* Our products, each drawn on its own: Agent Ready. */
+const PRODUCTS_SVG_NAMES = new Set(['SvgAgentReady']);
 const CASES_SVG_NAMES = new Set(['SvgEarthHero', 'SvgUsecasesHero', 'SvgLightHouse']);
 const ARTIFACTS_SVG_NAMES = new Set([
   'SvgNotebookArtifact',
@@ -605,6 +607,10 @@ function isSecuritySvg(name: string) {
   return SECURITY_SVG_NAMES.has(name);
 }
 
+function isProductsSvg(name: string) {
+  return PRODUCTS_SVG_NAMES.has(name);
+}
+
 function isArtifactsSvg(name: string) {
   return ARTIFACTS_SVG_NAMES.has(name);
 }
@@ -647,6 +653,9 @@ function svgInSegment(entry: SvgEntry, segment: SvgSegment) {
   if (segment === 'Security') {
     return isSecuritySvg(entry.name);
   }
+  if (segment === 'Products') {
+    return isProductsSvg(entry.name);
+  }
   if (segment === 'Artifacts') {
     return isArtifactsSvg(entry.name);
   }
@@ -678,6 +687,7 @@ function svgInSegment(entry: SvgEntry, segment: SvgSegment) {
     && !isLogoSvg(entry.name)
     && !isCommunicationSvg(entry.name)
     && !isSecuritySvg(entry.name)
+    && !isProductsSvg(entry.name)
     && !isArtifactsSvg(entry.name)
     && !isPixelsSvg(entry.name)
     && !isPictosSvg(entry.name)
@@ -1334,6 +1344,7 @@ export function SvgPage() {
       Logos: textFiltered.filter((entry) => svgInSegment(entry, 'Logos')).length,
       Communication: textFiltered.filter((entry) => svgInSegment(entry, 'Communication')).length,
       Security: textFiltered.filter((entry) => svgInSegment(entry, 'Security')).length,
+      Products: textFiltered.filter((entry) => svgInSegment(entry, 'Products')).length,
       Cases: textFiltered.filter((entry) => svgInSegment(entry, 'Cases')).length,
       Partners: textFiltered.filter((entry) => svgInSegment(entry, 'Partners')).length,
       Avatar: textFiltered.filter((entry) => svgInSegment(entry, 'Avatar')).length,
