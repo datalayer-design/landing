@@ -47,7 +47,7 @@ export function SvgVSCodeExtension({ palette: paletteProp }: { palette?: ColorPa
       {/* File explorer pane */}
       <rect x="148" y="40" width="120" height="340" fill={p.bg} />
       {/* File tree lines */}
-      {['analysis.dlex', 'notebook.ipynb', 'config.json', 'README.md', 'data.csv'].map((f, i) => (
+      {['analysis.docs', 'notebook.ipynb', 'config.json', 'README.md', 'data.csv'].map((f, i) => (
         <text key={i} x="160" y={80 + i * 22} fontFamily="monospace" fontSize="9" fill={p.textMuted} opacity="0.6">
           {f}
         </text>
@@ -56,7 +56,7 @@ export function SvgVSCodeExtension({ palette: paletteProp }: { palette?: ColorPa
       {/* Editor area */}
       <rect x="268" y="64" width="420" height="24" fill={p.primary} opacity="0.05" />
       <text x="280" y="80" fontFamily="monospace" fontSize="10" fill={p.primary} opacity="0.4">
-        analysis.dlex — Datalayer Document
+        analysis.docs — Datalayer Document
       </text>
 
       {/* Document blocks — mixed rich text + code */}
