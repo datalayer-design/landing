@@ -539,7 +539,7 @@ const LOGO_SVG_NAMES = new Set([
   'SvgLinesColored',
   'SvgLinesLogo',
 ]);
-const COMMUNICATION_SVG_NAMES = new Set(['SvgDiscord', 'SvgFastA2ADonation', 'SvgJupyterMcp', 'SvgJupyterMcp2', 'SvgOSAContributions', 'SvgOg', 'SvgOgStacked', 'SvgPoppy1_0', 'SvgRadar']);
+const COMMUNICATION_SVG_NAMES = new Set(['SvgDiscord', 'SvgFastA2ADonation', 'SvgJupyterMcp', 'SvgJupyterMcp2', 'SvgLoroOnJupyter', 'SvgOSAContributions', 'SvgOg', 'SvgOgStacked', 'SvgPoppy1_0', 'SvgRadar']);
 /* Security work on our open source: reports, reviews, advisories. */
 const SECURITY_SVG_NAMES = new Set(['SvgJupyterMcpSecurity']);
 /* Our products, each drawn on its own: Agent Ready. */

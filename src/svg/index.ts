@@ -71,6 +71,7 @@ export type { SvgCellOutputshotPlaceholderProps } from './SvgCellOutputshotPlace
 export { SvgDataset } from './SvgDataset';
 export { SvgJupyterMcp } from './SvgJupyterMcp';
 export { SvgJupyterMcp2 } from './SvgJupyterMcp2';
+export { SvgLoroOnJupyter } from './SvgLoroOnJupyter';
 export { SvgJupyterMcpSecurity } from './SvgJupyterMcpSecurity';
 export { SvgAgentReady } from './SvgAgentReady';
 export { SvgLines } from './SvgLines';
