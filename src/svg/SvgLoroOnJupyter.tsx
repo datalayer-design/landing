@@ -112,8 +112,14 @@ export function SvgLoroOnJupyter({ palette: paletteProp }: { palette?: ColorPale
       <g filter={p.isLight ? 'url(#svgLightBoost)' : undefined}>
         <rect width="800" height="400" fill="url(#loj-dots)" />
 
-        <circle cx="400" cy="250" r="130" fill={jupyterSoft} opacity="0.07" filter="url(#loj-halo)" />
-        <circle cx="400" cy="100" r="70" fill={loroCyan} opacity="0.08" filter="url(#loj-halo)" />
+        {/* The halos and the logo's glow are for the dark canvas: on the light one the
+            contrast boost turns a faint blur into a grey, banded fog behind the pair. */}
+        {!p.isLight && (
+          <>
+            <circle cx="400" cy="250" r="130" fill={jupyterSoft} opacity="0.07" filter="url(#loj-halo)" />
+            <circle cx="400" cy="100" r="70" fill={loroCyan} opacity="0.08" filter="url(#loj-halo)" />
+          </>
+        )}
 
         {/* ── The edits of each side, travelling to the other ───── */}
         <path d={LEFT_TO_RIGHT} fill="none" stroke="url(#loj-line)" strokeWidth="1.8" opacity="0.55">
@@ -127,7 +133,7 @@ export function SvgLoroOnJupyter({ palette: paletteProp }: { palette?: ColorPale
         <Notebook x={578} label="Your agent" sublabel="through Jupyter MCP Server" p={p} accent={jupyterPrimary} delay="2.5s" />
 
         {/* ── Jupyter logo (centre) ─────────────────────────────── */}
-        <g transform="translate(400, 262) scale(9.6)" filter="url(#loj-glow)">
+        <g transform="translate(400, 262) scale(9.6)" filter={p.isLight ? undefined : 'url(#loj-glow)'}>
           <g transform="translate(-10.385, -10.1)">
             <path
               d="M10.3848 3.63324C14.1395 3.63324 17.4395 4.98077 19.1458 6.97075C18.4837 5.18054 17.2891 3.63609 15.7228 2.54532C14.1564 1.45455 12.2935 0.869812 10.3848 0.869812C8.4761 0.869812 6.61315 1.45455 5.04681 2.54532C3.48046 3.63609 2.28586 5.18054 1.62381 6.97075C3.33012 4.9766 6.61343 3.63324 10.3848 3.63324Z"
