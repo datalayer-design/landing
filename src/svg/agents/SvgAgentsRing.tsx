@@ -189,15 +189,13 @@ function Gauge({ x, y, ink }: { x: number; y: number; ink: string }) {
 const star = (x: number, y: number, s: number) =>
   `M${x} ${round(y - s)} Q${round(x + s * 0.16)} ${round(y - s * 0.16)} ${round(x + s)} ${y} Q${round(x + s * 0.16)} ${round(y + s * 0.16)} ${x} ${round(y + s)} Q${round(x - s * 0.16)} ${round(y + s * 0.16)} ${round(x - s)} ${y} Q${round(x - s * 0.16)} ${round(y - s * 0.16)} ${x} ${round(y - s)} Z`;
 
-/** Agent Studio's mark: a sparkle, with its two small ones. */
+/** Octicons' sparkle-fill, on its 24 grid: Agent Studio's mark everywhere. */
+const SPARKLE_FILL =
+  'M11.296 1.924c.24-.656 1.168-.656 1.408 0l.717 1.958a11.25 11.25 0 0 0 6.697 6.697l1.958.717c.657.24.657 1.168 0 1.408l-1.958.717a11.25 11.25 0 0 0-6.697 6.697l-.717 1.958c-.24.657-1.168.657-1.408 0l-.717-1.958a11.25 11.25 0 0 0-6.697-6.697l-1.958-.717c-.656-.24-.656-1.168 0-1.408l1.958-.717a11.25 11.25 0 0 0 6.697-6.697l.717-1.958Z';
+
+/** Agent Studio's mark: the filled sparkle, as in the product's header. */
 function Sparkle({ x, y, ink }: { x: number; y: number; ink: string }) {
-  return (
-    <g fill={ink}>
-      <path d={star(x - 3, y + 3, 13)} />
-      <path d={star(x + 10.5, y - 9.5, 5.4)} />
-      <path d={star(x + 11.5, y + 11, 3.6)} opacity="0.8" />
-    </g>
-  );
+  return <path d={SPARKLE_FILL} fill={ink} transform={`translate(${round(x - 15)} ${round(y - 15)}) scale(1.25)`} />;
 }
 
 /** Agent Server's mark: a server, two units in a rack. */
